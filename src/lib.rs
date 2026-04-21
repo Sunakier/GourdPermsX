@@ -1,0 +1,61 @@
+use pumpkin_plugin_api::{
+    Context, Plugin, PluginMetadata,
+    permission::{Permission, PermissionDefault},
+};
+use tracing::info;
+
+use crate::config::PluginConfig;
+
+mod commands;
+mod config;
+
+struct PermsPlugin;
+impl Plugin for PermsPlugin {
+    fn new() -> Self {
+        PermsPlugin
+    }
+
+    fn metadata(&self) -> PluginMetadata {
+        PluginMetadata {
+            name: "gourd_perms".into(),
+            version: env!("CARGO_PKG_VERSION").into(),
+            authors: vec!["stormyyy".into()],
+            description: "A permissions & ranks plugin for PumpkinMC.".into(),
+            dependencies: Vec::new(),
+        }
+    }
+
+    fn on_load(&mut self, context: Context) -> pumpkin_plugin_api::Result<()> {
+        info!("Gourd Perms for PumpkinMC loaded.");
+
+        let mut plugin_config = PluginConfig::new();
+        plugin_config.read_and_update();
+        plugin_config.save();
+
+        context.register_permission(&Permission {
+            node: "gourd_perms:set_permission".into(),
+            description: "Allows setting a permission node's value on a player.".into(),
+            default: PermissionDefault::Allow,
+            children: Vec::new(),
+        })?;
+
+        context.register_permission(&Permission {
+            node: "gourd_perms:set_permission".into(),
+            description: "Allows removing a permission node from a player.".into(),
+            default: PermissionDefault::Allow,
+            children: Vec::new(),
+        })?;
+
+        //context.register_command(set_permission_command(), "gourd_perms:set_permission");
+        //context.register_command(unset_permission_command(), "gourd_perms:unset_permission");
+
+        Ok(())
+    }
+
+    fn on_unload(&mut self, _context: Context) -> pumpkin_plugin_api::Result<()> {
+        info!("Gourd Perms for PumpkinMC unloaded. Goodbye!");
+        Ok(())
+    }
+}
+
+pumpkin_plugin_api::register_plugin!(PermsPlugin);
