@@ -1,15 +1,9 @@
-# Gourd RTP
-An RTP (wilderness) plugin for PumpkinMC.
+# Gourd Perms
+A permissions & ranks plugin for PumpkinMC.
 
 ## Commands
-* `/rtp` or `/wild` - teleports you to a random safe location.
+* `/set_permission` [player] [node] [value] - set a permission node on a player to `true` or `false`.
+* `/unset_permission` [player] [node] - remove a set permission node from a player.
 
 ## Configuration
-Configuration is done through the `config.json` file in the `plugins/gourd_rtp` directory. A server restart is not needed after config changes.
-
-Available fields:
-* `teleport_delay` - the delay it takes to teleport; set to 0 to disable.
-* `min_tp_height` - the minimum y-level a teleport location can be at.
-* `max_tp_height` - the maximum y-level a teleport location can be at.
-* `min_coords` - the minimum x and z coordinates that can be teleported to.
-* `max_coords` - the maximum x and z coordinates that can be teleported to.
+Configuration is done through the `config.json` file in the `plugins/gourd_perms` directory. A server restart is not needed after config changes.
