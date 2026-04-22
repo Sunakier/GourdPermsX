@@ -5,6 +5,13 @@ use tracing::error;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Debug)]
+pub struct Rank {
+    name: String,
+    prefix: String,
+    permissions: Vec<String>,
+}
+
+#[derive(Serialize, Deserialize, Debug)]
 pub struct PluginData {}
 
 impl PluginData {
