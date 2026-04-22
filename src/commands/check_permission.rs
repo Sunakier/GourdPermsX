@@ -37,11 +37,17 @@ impl CommandHandler for CheckPermissionCommandHandler {
 
         match (players, node) {
             (Arg::Players(players), Arg::Simple(node)) => {
+                let result = match players[0].has_permission_set(&node) {
+                    Some(true) => "set to true",
+                    Some(false) => "set to false",
+                    None => "not set",
+                };
+
                 sender.send_message(TextComponent::text(&format!(
                     "Permission \"{}\" on player \"{}\" is set to {}.",
                     node,
                     players[0].get_name(),
-                    players[0].has_permission(&node)
+                    result
                 )));
             }
             _ => {

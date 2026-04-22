@@ -4,26 +4,39 @@ use tracing::error;
 
 use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Group {
-    name: String,
+    pub name: String,
     // all rank-specific permission nodes
-    permissions: Vec<String>,
+    pub permissions: Vec<(String, bool)>,
     // priority over other groups (higher weight is more priority)
-    weight: u16,
+    pub weight: u16,
     // whether the group was added to a player because it is default.
     //added_as_default: bool,
 }
 
-#[derive(Serialize, Deserialize, Debug)]
+impl Group {
+    pub fn has_permission_set(&self, node: &str) -> Option<bool> {
+        for permission in self.permissions.iter() {
+            if &permission.0 == node {
+                return Some(permission.1);
+            }
+        }
+
+        None
+    }
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Player {
     uuid: String,
     ranks: Vec<Group>,
 }
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct PluginData {
     players: Vec<Player>,
+    groups: Vec<Group>,
     //default_groups: Vec<Group>,
 }
 
@@ -31,6 +44,7 @@ impl PluginData {
     pub fn new() -> Self {
         Self {
             players: Vec::new(),
+            groups: Vec::new(),
             //default_groups: Vec::new(),
         }
     }
@@ -77,5 +91,15 @@ impl PluginData {
                 error!("{}", err.to_string());
             }
         }
+    }
+
+    pub fn get_group(&self, group_name: &str) -> Option<Group> {
+        for group in self.groups.iter() {
+            if group.name == group_name {
+                return Some(group.clone());
+            }
+        }
+
+        None
     }
 }
