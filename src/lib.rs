@@ -14,6 +14,7 @@ use crate::{
 
 mod commands;
 mod config;
+mod data;
 
 struct PermsPlugin;
 impl Plugin for PermsPlugin {
@@ -48,6 +49,13 @@ impl Plugin for PermsPlugin {
         context.register_permission(&Permission {
             node: "gourd_perms:unset_permission".into(),
             description: "Allows removing a permission node from a player.".into(),
+            default: PermissionDefault::Allow,
+            children: Vec::new(),
+        })?;
+
+        context.register_permission(&Permission {
+            node: "gourd_perms:check_permission".into(),
+            description: "Check the value of a player's permission node.".into(),
             default: PermissionDefault::Allow,
             children: Vec::new(),
         })?;
