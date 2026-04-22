@@ -4,7 +4,7 @@ use pumpkin_plugin_api::{
 };
 use tracing::info;
 
-use crate::config::PluginConfig;
+use crate::{commands::set_permission::set_permission_command, config::PluginConfig};
 
 mod commands;
 mod config;
@@ -46,7 +46,7 @@ impl Plugin for PermsPlugin {
             children: Vec::new(),
         })?;
 
-        //context.register_command(set_permission_command(), "gourd_perms:set_permission");
+        context.register_command(set_permission_command(), "gourd_perms:set_permission");
         //context.register_command(unset_permission_command(), "gourd_perms:unset_permission");
 
         Ok(())

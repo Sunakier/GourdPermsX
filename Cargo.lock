@@ -332,7 +332,6 @@ dependencies = [
 [[package]]
 name = "pumpkin-plugin-api"
 version = "0.1.0"
-source = "git+https://github.com/Pumpkin-MC/Pumpkin#31a5687937b30d7bc039292d8b7f4d562ea3442e"
 dependencies = [
  "postcard",
  "tracing",
