@@ -5,27 +5,34 @@ use tracing::error;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct Rank {
+pub struct Group {
     name: String,
-    prefix: Option<String>,
     // all rank-specific permission nodes
     permissions: Vec<String>,
-    // priority over other ranks (0 is highest priority)
-    priority: u8,
+    // priority over other groups (higher weight is more priority)
+    weight: u16,
+    // whether the group was added to a player because it is default.
+    //added_as_default: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Player {
-    ranks: Vec<Rank>,
-    prefix: Option<String>,
+    uuid: String,
+    ranks: Vec<Group>,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct PluginData {}
+pub struct PluginData {
+    players: Vec<Player>,
+    //default_groups: Vec<Group>,
+}
 
 impl PluginData {
     pub fn new() -> Self {
-        Self {}
+        Self {
+            players: Vec::new(),
+            //default_groups: Vec::new(),
+        }
     }
 
     pub fn read(&self) -> Result<PluginData, String> {
