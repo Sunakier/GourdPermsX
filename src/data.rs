@@ -7,8 +7,17 @@ use serde::{Deserialize, Serialize};
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Rank {
     name: String,
-    prefix: String,
+    prefix: Option<String>,
+    // all rank-specific permission nodes
     permissions: Vec<String>,
+    // priority over other ranks (0 is highest priority)
+    priority: u8,
+}
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct Player {
+    ranks: Vec<Rank>,
+    prefix: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
