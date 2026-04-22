@@ -4,7 +4,13 @@ use pumpkin_plugin_api::{
 };
 use tracing::info;
 
-use crate::{commands::set_permission::set_permission_command, config::PluginConfig};
+use crate::{
+    commands::{
+        check_permission::check_permission_command, set_permission::set_permission_command,
+        unset_permission::unset_permission_command,
+    },
+    config::PluginConfig,
+};
 
 mod commands;
 mod config;
@@ -40,14 +46,15 @@ impl Plugin for PermsPlugin {
         })?;
 
         context.register_permission(&Permission {
-            node: "gourd_perms:set_permission".into(),
+            node: "gourd_perms:unset_permission".into(),
             description: "Allows removing a permission node from a player.".into(),
             default: PermissionDefault::Allow,
             children: Vec::new(),
         })?;
 
         context.register_command(set_permission_command(), "gourd_perms:set_permission");
-        //context.register_command(unset_permission_command(), "gourd_perms:unset_permission");
+        context.register_command(unset_permission_command(), "gourd_perms:unset_permission");
+        context.register_command(check_permission_command(), "gourd_perms:check_permission");
 
         Ok(())
     }

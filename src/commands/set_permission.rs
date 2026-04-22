@@ -14,7 +14,7 @@ pub fn set_permission_command() -> Command {
 
     let arg1 = CommandNode::argument("player", &ArgumentType::Players)
         .execute(SetPermissionCommandHandler);
-    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::SingleWord))
+    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
         .execute(SetPermissionCommandHandler);
     let arg3 =
         CommandNode::argument("value", &ArgumentType::Bool).execute(SetPermissionCommandHandler);
@@ -44,12 +44,14 @@ impl CommandHandler for SetPermissionCommandHandler {
                 players[0].set_permission(&node, value);
                 sender.send_message(TextComponent::text(&format!(
                     "Set permission \"{}\" on player \"{}\" to {}.",
-                    node, value, value
+                    node,
+                    players[0].get_name(),
+                    value
                 )));
             }
             _ => {
                 return Err(CommandError::CommandFailed(TextComponent::text(
-                    "Argument types somehow don't match up!",
+                    "Invalid arguments.",
                 )));
             }
         }
