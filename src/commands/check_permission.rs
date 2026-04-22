@@ -44,7 +44,7 @@ impl CommandHandler for CheckPermissionCommandHandler {
                 };
 
                 sender.send_message(TextComponent::text(&format!(
-                    "Permission \"{}\" on player \"{}\" is set to {}.",
+                    "Permission \"{}\" on player \"{}\" is {}.",
                     node,
                     players[0].get_name(),
                     result
