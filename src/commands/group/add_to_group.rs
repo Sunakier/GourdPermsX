@@ -45,6 +45,10 @@ impl CommandHandler for AddToGroupCommandHandler {
                     && let Some(mut player) = plugin_data.get_player(&server_player.get_id())
                 {
                     player.add_to_group(group);
+                    sender.send_message(TextComponent::text(&format!(
+                        "Successfully added {} to group \"{}\".",
+                        player_str, group_str
+                    )));
                 }
 
                 Err(CommandError::CommandFailed(TextComponent::text(
