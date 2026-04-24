@@ -14,16 +14,12 @@ impl PluginConfig {
 
     pub fn read(&self) -> Result<PluginConfig, String> {
         match fs::read_to_string("plugins/gourd_perms/config.json") {
-            Ok(content) => {
-                match serde_json::from_str::<PluginConfig>(&content) {
-                    Ok(new_config) => return Ok(new_config),
-                    Err(err) => return Err(err.to_string()),
-                };
-            }
-            Err(err) => {
-                return Err(err.to_string());
-            }
-        };
+            Ok(content) => match serde_json::from_str::<PluginConfig>(&content) {
+                Ok(new_config) => Ok(new_config),
+                Err(err) => Err(err.to_string()),
+            },
+            Err(err) => Err(err.to_string()),
+        }
     }
 
     pub fn read_and_update(&mut self) {

@@ -40,16 +40,15 @@ impl CommandHandler for AddToGroupCommandHandler {
                 let mut plugin_data = PluginData::new();
                 plugin_data.read_and_update();
 
-                if let Some(group) = plugin_data.get_group(&group_str) {
-                    if let Some(player) = server.get_player_by_name(&player_str) {
-                        if let Some(mut player) = plugin_data.get_player(&player.get_id()) {
-                            player.add_to_group(group);
-                        }
-                    }
+                if let Some(group) = plugin_data.get_group(&group_str)
+                    && let Some(server_player) = server.get_player_by_name(&player_str)
+                    && let Some(mut player) = plugin_data.get_player(&server_player.get_id())
+                {
+                    player.add_to_group(group);
                 }
 
                 Err(CommandError::CommandFailed(TextComponent::text(
-                    "Invalid group.",
+                    "Command failed. (Invalid group?)",
                 )))
             }
             _ => Err(CommandError::CommandFailed(TextComponent::text(

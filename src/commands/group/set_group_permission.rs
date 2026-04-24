@@ -55,18 +55,17 @@ impl CommandHandler for SetGroupPermissionCommandHandler {
                         "Set permission \"{}\" on group \"{}\" to {}.",
                         node, group_str, value
                     )));
+
                     return Ok(1);
                 }
 
-                return Err(CommandError::CommandFailed(TextComponent::text(
+                Err(CommandError::CommandFailed(TextComponent::text(
                     "Invalid group.",
-                )));
+                )))
             }
-            _ => {
-                return Err(CommandError::CommandFailed(TextComponent::text(
-                    "Invalid arguments.",
-                )));
-            }
+            _ => Err(CommandError::CommandFailed(TextComponent::text(
+                "Invalid arguments.",
+            ))),
         }
     }
 }

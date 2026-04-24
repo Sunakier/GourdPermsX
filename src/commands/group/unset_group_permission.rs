@@ -51,18 +51,17 @@ impl CommandHandler for UnsetGroupPermissionCommandHandler {
                         "Unset permission \"{}\" on group \"{}\".",
                         node, group_str
                     )));
+
                     return Ok(1);
                 }
 
-                return Err(CommandError::CommandFailed(TextComponent::text(
+                Err(CommandError::CommandFailed(TextComponent::text(
                     "Invalid group.",
-                )));
+                )))
             }
-            _ => {
-                return Err(CommandError::CommandFailed(TextComponent::text(
-                    "Invalid arguments.",
-                )));
-            }
+            _ => Err(CommandError::CommandFailed(TextComponent::text(
+                "Invalid arguments.",
+            ))),
         }
     }
 }
