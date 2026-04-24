@@ -7,7 +7,9 @@ use tracing::info;
 use crate::{
     commands::{
         check_group_permission::check_group_permission_command,
-        check_permission::check_permission_command, set_permission::set_permission_command,
+        check_permission::check_permission_command,
+        set_group_permission::set_group_permission_command, set_permission::set_permission_command,
+        unset_group_permission::unset_group_permission_command,
         unset_permission::unset_permission_command,
     },
     config::PluginConfig,
@@ -42,35 +44,35 @@ impl Plugin for PermsPlugin {
 
         context.register_permission(&Permission {
             node: "gourd_perms:set_permission".into(),
-            description: "Allows setting a permission node's value on a player.".into(),
+            description: "Sets a permission node's value on a player.".into(),
             default: PermissionDefault::Op(PermissionLevel::One),
             children: Vec::new(),
         })?;
 
         context.register_permission(&Permission {
             node: "gourd_perms:unset_permission".into(),
-            description: "Allows removing a permission node from a player.".into(),
+            description: "Removes a set permission node from a player.".into(),
             default: PermissionDefault::Op(PermissionLevel::One),
             children: Vec::new(),
         })?;
 
         context.register_permission(&Permission {
             node: "gourd_perms:check_permission".into(),
-            description: "Check the value of a player's permission node.".into(),
+            description: "Checks the value of a player's permission node.".into(),
             default: PermissionDefault::Op(PermissionLevel::One),
             children: Vec::new(),
         })?;
 
         context.register_permission(&Permission {
             node: "gourd_perms:set_group_permission".into(),
-            description: "Allows setting a permission node's value on a group.".into(),
+            description: "Sets a permission node's value on a group.".into(),
             default: PermissionDefault::Op(PermissionLevel::One),
             children: Vec::new(),
         })?;
 
         context.register_permission(&Permission {
             node: "gourd_perms:unset_group_permission".into(),
-            description: "Allows removing a permission node from a group.".into(),
+            description: "Removes a set permission node from a group.".into(),
             default: PermissionDefault::Op(PermissionLevel::One),
             children: Vec::new(),
         })?;
@@ -89,8 +91,14 @@ impl Plugin for PermsPlugin {
             check_group_permission_command(),
             "gourd_perms:check_group_permission",
         );
-        //context.register_command(check_permission_command(), "gourd_perms:check_permission");
-        //context.register_command(check_permission_command(), "gourd_perms:check_permission");
+        context.register_command(
+            set_group_permission_command(),
+            "gourd_perms:set_group_permission",
+        );
+        context.register_command(
+            unset_group_permission_command(),
+            "gourd_perms:unset_group_permission",
+        );
 
         Ok(())
     }

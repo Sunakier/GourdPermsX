@@ -1,0 +1,68 @@
+use pumpkin_plugin_api::{
+    command::{Command, CommandError, CommandNode, CommandSender, ConsumedArgs},
+    command_wit::{Arg, ArgumentType, StringType},
+    commands::CommandHandler,
+    server::Server,
+    text::TextComponent,
+};
+
+use crate::data::PluginData;
+
+pub fn unset_group_permission_command() -> Command {
+    let aliases = [
+        "unset_group_permission".to_string(),
+        "unset_group_perm".to_string(),
+    ];
+    let description = "Unsets a permission node's value on a group.";
+
+    let command = Command::new(&aliases, description);
+
+    let arg1 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
+        .execute(UnsetGroupPermissionCommandHandler);
+    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
+        .execute(UnsetGroupPermissionCommandHandler);
+
+    arg1.then(arg2);
+    command.then(arg1);
+
+    command
+}
+
+pub struct UnsetGroupPermissionCommandHandler;
+
+impl CommandHandler for UnsetGroupPermissionCommandHandler {
+    fn handle(
+        &self,
+        sender: CommandSender,
+        _server: Server,
+        args: ConsumedArgs,
+    ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let group = args.get_value("group");
+        let node = args.get_value("node");
+
+        match (group, node) {
+            (Arg::Simple(group_str), Arg::Simple(node)) => {
+                let mut plugin_data = PluginData::new();
+                plugin_data.read_and_update();
+
+                if let Some(mut group) = plugin_data.get_group(&group_str) {
+                    group.unset_permission(&node);
+                    sender.send_message(TextComponent::text(&format!(
+                        "Unset permission \"{}\" on group \"{}\".",
+                        node, group_str
+                    )));
+                    return Ok(1);
+                }
+
+                return Err(CommandError::CommandFailed(TextComponent::text(
+                    "Invalid group.",
+                )));
+            }
+            _ => {
+                return Err(CommandError::CommandFailed(TextComponent::text(
+                    "Invalid arguments.",
+                )));
+            }
+        }
+    }
+}

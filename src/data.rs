@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use tracing::error;
@@ -8,7 +9,7 @@ use serde::{Deserialize, Serialize};
 pub struct Group {
     pub name: String,
     // all rank-specific permission nodes
-    pub permissions: Vec<(String, bool)>,
+    pub permissions: HashMap<String, bool>,
     // priority over other groups (higher weight is more priority)
     pub weight: u16,
     // whether the group was added to a player because it is default.
@@ -16,35 +17,36 @@ pub struct Group {
 }
 
 impl Group {
-    pub fn has_permission_set(&self, node: &str) -> Option<bool> {
-        for permission in self.permissions.iter() {
-            if &permission.0 == node {
-                return Some(permission.1);
-            }
-        }
+    pub fn set_permission(&mut self, node: &str, value: bool) {
+        self.permissions.insert(node.to_string(), value);
+    }
 
-        None
+    pub fn unset_permission(&mut self, node: &str) {
+        self.permissions.remove(node);
+    }
+
+    pub fn has_permission_set(&self, node: &str) -> Option<bool> {
+        self.permissions.get(node).copied()
     }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Player {
-    uuid: String,
     ranks: Vec<Group>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct PluginData {
-    players: Vec<Player>,
-    groups: Vec<Group>,
+    players: HashMap<String, Player>,
+    groups: HashMap<String, Group>,
     //default_groups: Vec<Group>,
 }
 
 impl PluginData {
     pub fn new() -> Self {
         Self {
-            players: Vec::new(),
-            groups: Vec::new(),
+            players: HashMap::new(),
+            groups: HashMap::new(),
             //default_groups: Vec::new(),
         }
     }
@@ -94,12 +96,6 @@ impl PluginData {
     }
 
     pub fn get_group(&self, group_name: &str) -> Option<Group> {
-        for group in self.groups.iter() {
-            if group.name == group_name {
-                return Some(group.clone());
-            }
-        }
-
-        None
+        self.groups.get(group_name).cloned()
     }
 }
