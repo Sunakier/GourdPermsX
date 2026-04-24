@@ -32,7 +32,17 @@ impl Group {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Player {
-    ranks: Vec<Group>,
+    groups: HashMap<String, Group>,
+}
+
+impl Player {
+    pub fn add_to_group(&mut self, group: Group) {
+        self.groups.insert(group.name.clone(), group);
+    }
+
+    pub fn remove_from_group(&mut self, group: Group) {
+        self.groups.remove(&group.name);
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -93,6 +103,10 @@ impl PluginData {
                 error!("{}", err.to_string());
             }
         }
+    }
+
+    pub fn get_player(&self, player_uuid: &str) -> Option<Player> {
+        self.players.get(player_uuid).cloned()
     }
 
     pub fn get_group(&self, group_name: &str) -> Option<Group> {

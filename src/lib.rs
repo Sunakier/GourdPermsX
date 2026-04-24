@@ -6,13 +6,17 @@ use tracing::info;
 
 use crate::{
     commands::{
-        check_group_permission::check_group_permission_command,
         check_permission::check_permission_command,
-        set_group_permission::set_group_permission_command, set_permission::set_permission_command,
-        unset_group_permission::unset_group_permission_command,
+        group::{
+            check_group_permission::check_group_permission_command,
+            set_group_permission::set_group_permission_command,
+            unset_group_permission::unset_group_permission_command,
+        },
+        set_permission::set_permission_command,
         unset_permission::unset_permission_command,
     },
     config::PluginConfig,
+    data::PluginData,
 };
 
 mod commands;
@@ -41,6 +45,10 @@ impl Plugin for PermsPlugin {
         let mut plugin_config = PluginConfig::new();
         plugin_config.read_and_update();
         plugin_config.save();
+
+        let mut plugin_data = PluginData::new();
+        plugin_data.read_and_update();
+        plugin_data.save();
 
         context.register_permission(&Permission {
             node: "gourd_perms:set_permission".into(),
