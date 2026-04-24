@@ -14,8 +14,10 @@ pub fn add_to_group_command() -> Command {
 
     let command = Command::new(&aliases, description);
 
-    let arg1 = CommandNode::argument("player", &ArgumentType::Players);
-    let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord));
+    let arg1 =
+        CommandNode::argument("player", &ArgumentType::Players).execute(AddToGroupCommandHandler);
+    let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
+        .execute(AddToGroupCommandHandler);
 
     arg1.then(arg2);
     command.then(arg1);

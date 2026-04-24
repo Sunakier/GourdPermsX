@@ -14,8 +14,10 @@ pub fn remove_from_group_command() -> Command {
 
     let command = Command::new(&aliases, description);
 
-    let arg1 = CommandNode::argument("player", &ArgumentType::Players);
-    let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord));
+    let arg1 = CommandNode::argument("player", &ArgumentType::Players)
+        .execute(RemoveFromGroupCommandHandler);
+    let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
+        .execute(RemoveFromGroupCommandHandler);
 
     arg1.then(arg2);
     command.then(arg1);
@@ -23,9 +25,9 @@ pub fn remove_from_group_command() -> Command {
     command
 }
 
-pub struct RemoveToGroupCommandHandler;
+pub struct RemoveFromGroupCommandHandler;
 
-impl CommandHandler for RemoveToGroupCommandHandler {
+impl CommandHandler for RemoveFromGroupCommandHandler {
     fn handle(
         &self,
         sender: CommandSender,
