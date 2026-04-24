@@ -49,6 +49,7 @@ impl CommandHandler for RemoveToGroupCommandHandler {
                         "Successfully removeed {} to group \"{}\".",
                         player_str, group_str
                     )));
+                    plugin_data.save();
                 }
 
                 Err(CommandError::CommandFailed(TextComponent::text(

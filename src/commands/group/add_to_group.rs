@@ -49,6 +49,7 @@ impl CommandHandler for AddToGroupCommandHandler {
                         "Successfully added {} to group \"{}\".",
                         player_str, group_str
                     )));
+                    plugin_data.save();
                 }
 
                 Err(CommandError::CommandFailed(TextComponent::text(
