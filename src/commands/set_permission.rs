@@ -46,7 +46,7 @@ impl CommandHandler for SetPermissionCommandHandler {
                 let mut plugin_data = PluginData::new();
                 plugin_data.read_and_update();
 
-                if let Some(mut player) = plugin_data.get_player(&players[0].get_id()) {
+                if let Some(player) = plugin_data.players.get_mut(&players[0].get_id()) {
                     players[0].set_permission(&node, value);
                     player.set_permission(&node, value);
                     sender.send_message(TextComponent::text(&format!(

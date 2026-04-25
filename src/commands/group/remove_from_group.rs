@@ -42,9 +42,9 @@ impl CommandHandler for RemoveFromGroupCommandHandler {
                 let mut plugin_data = PluginData::new();
                 plugin_data.read_and_update();
 
-                if let Some(group) = plugin_data.get_group(&group_str)
+                if let Some(group) = plugin_data.groups.get(&group_str)
                     && let Some(server_player) = server.get_player_by_name(&player_str)
-                    && let Some(mut player) = plugin_data.get_player(&server_player.get_id())
+                    && let Some(player) = plugin_data.players.get_mut(&server_player.get_id())
                 {
                     player.remove_from_group(group);
                     sender.send_message(TextComponent::text(&format!(

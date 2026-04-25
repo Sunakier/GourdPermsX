@@ -45,7 +45,7 @@ impl CommandHandler for UnsetGroupPermissionCommandHandler {
                 let mut plugin_data = PluginData::new();
                 plugin_data.read_and_update();
 
-                if let Some(mut group) = plugin_data.get_group(&group_str) {
+                if let Some(group) = plugin_data.groups.get_mut(&group_str) {
                     group.unset_permission(&node);
                     sender.send_message(TextComponent::text(&format!(
                         "Unset permission \"{}\" on group \"{}\".",
@@ -54,7 +54,7 @@ impl CommandHandler for UnsetGroupPermissionCommandHandler {
 
                     // update permission for all online players in group
                     for player in server.get_all_players() {
-                        if let Some(player_data) = plugin_data.get_player(&player.get_id()) {
+                        if let Some(player_data) = plugin_data.players.get(&player.get_id()) {
                             if player_data.groups.contains_key(&group.name) {
                                 player.unset_permission(&node);
                             }

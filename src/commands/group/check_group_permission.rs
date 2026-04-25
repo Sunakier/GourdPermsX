@@ -45,7 +45,7 @@ impl CommandHandler for CheckGroupPermissionCommandHandler {
                 let mut plugin_data = PluginData::new();
                 plugin_data.read_and_update();
 
-                match plugin_data.get_group(&group_str) {
+                match plugin_data.groups.get(&group_str) {
                     Some(group) => {
                         let result = match group.has_permission_set(&node) {
                             Some(true) => "set to true",

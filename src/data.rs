@@ -41,7 +41,7 @@ impl Player {
         self.groups.insert(group.name.clone(), group);
     }
 
-    pub fn remove_from_group(&mut self, group: Group) {
+    pub fn remove_from_group(&mut self, group: &Group) {
         self.groups.remove(&group.name);
     }
 
@@ -60,8 +60,8 @@ impl Player {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct PluginData {
-    players: HashMap<String, Player>,
-    groups: HashMap<String, Group>,
+    pub players: HashMap<String, Player>,
+    pub groups: HashMap<String, Group>,
     //default_groups: Vec<Group>,
 }
 
@@ -117,13 +117,5 @@ impl PluginData {
     pub fn add_player(&mut self, player_uuid: String) {
         self.players.insert(player_uuid, Player::default());
         self.save();
-    }
-
-    pub fn get_player(&self, player_uuid: &str) -> Option<Player> {
-        self.players.get(player_uuid).cloned()
-    }
-
-    pub fn get_group(&self, group_name: &str) -> Option<Group> {
-        self.groups.get(group_name).cloned()
     }
 }

@@ -42,7 +42,7 @@ impl CommandHandler for UnsetPermissionCommandHandler {
                 let mut plugin_data = PluginData::new();
                 plugin_data.read_and_update();
 
-                if let Some(mut player) = plugin_data.get_player(&players[0].get_id()) {
+                if let Some(player) = plugin_data.players.get_mut(&players[0].get_id()) {
                     players[0].unset_permission(&node);
                     player.unset_permission(&node);
                     sender.send_message(TextComponent::text(&format!(
