@@ -30,7 +30,7 @@ impl Group {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct Player {
     pub groups: HashMap<String, Group>,
     pub permissions: HashMap<String, bool>,
@@ -112,6 +112,11 @@ impl PluginData {
                 error!("{}", err.to_string());
             }
         }
+    }
+
+    pub fn add_player(&mut self, player_uuid: String) {
+        self.players.insert(player_uuid, Player::default());
+        self.save();
     }
 
     pub fn get_player(&self, player_uuid: &str) -> Option<Player> {

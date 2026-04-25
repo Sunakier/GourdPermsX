@@ -37,7 +37,7 @@ impl CommandHandler for SetGroupPermissionCommandHandler {
     fn handle(
         &self,
         sender: CommandSender,
-        _server: Server,
+        server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let group = args.get_value("group");
@@ -55,6 +55,15 @@ impl CommandHandler for SetGroupPermissionCommandHandler {
                         "Set permission \"{}\" on group \"{}\" to {}.",
                         node, group_str, value
                     )));
+
+                    // update permission for all online players in group
+                    for player in server.get_all_players() {
+                        if let Some(player_data) = plugin_data.get_player(&player.get_id()) {
+                            if player_data.groups.contains_key(&group.name) {
+                                player.set_permission(&node, value);
+                            }
+                        }
+                    }
 
                     return Ok(1);
                 }

@@ -6,6 +6,8 @@ use pumpkin_plugin_api::{
     text::TextComponent,
 };
 
+use crate::data::PluginData;
+
 pub fn unset_permission_command() -> Command {
     let aliases = ["unset_permission".to_string(), "unset_perm".to_string()];
     let description = "Removes a set permission node from a player.";
@@ -37,20 +39,28 @@ impl CommandHandler for UnsetPermissionCommandHandler {
 
         match (players, node) {
             (Arg::Players(players), Arg::Simple(node)) => {
-                players[0].unset_permission(&node);
-                sender.send_message(TextComponent::text(&format!(
-                    "Unset permission \"{}\" on player \"{}\".",
-                    node,
-                    players[0].get_name(),
-                )));
-            }
-            _ => {
-                return Err(CommandError::CommandFailed(TextComponent::text(
-                    "Invalid arguments.",
-                )));
-            }
-        }
+                let mut plugin_data = PluginData::new();
+                plugin_data.read_and_update();
 
-        Ok(1)
+                if let Some(mut player) = plugin_data.get_player(&players[0].get_id()) {
+                    players[0].unset_permission(&node);
+                    player.unset_permission(&node);
+                    sender.send_message(TextComponent::text(&format!(
+                        "Unset permission \"{}\" on player \"{}\".",
+                        node,
+                        players[0].get_name(),
+                    )));
+
+                    return Ok(1);
+                }
+
+                Err(CommandError::CommandFailed(TextComponent::text(
+                    "Failed to unset permission.",
+                )))
+            }
+            _ => Err(CommandError::CommandFailed(TextComponent::text(
+                "Invalid arguments.",
+            ))),
+        }
     }
 }

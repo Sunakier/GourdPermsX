@@ -6,6 +6,8 @@ use pumpkin_plugin_api::{
     text::TextComponent,
 };
 
+use crate::data::PluginData;
+
 pub fn set_permission_command() -> Command {
     let aliases = ["set_permission".to_string(), "set_perm".to_string()];
     let description = "Sets a permission node's value on a player.";
@@ -41,21 +43,29 @@ impl CommandHandler for SetPermissionCommandHandler {
 
         match (players, node, value) {
             (Arg::Players(players), Arg::Simple(node), Arg::Bool(value)) => {
-                players[0].set_permission(&node, value);
-                sender.send_message(TextComponent::text(&format!(
-                    "Set permission \"{}\" on player \"{}\" to {}.",
-                    node,
-                    players[0].get_name(),
-                    value
-                )));
-            }
-            _ => {
-                return Err(CommandError::CommandFailed(TextComponent::text(
-                    "Invalid arguments.",
-                )));
-            }
-        }
+                let mut plugin_data = PluginData::new();
+                plugin_data.read_and_update();
 
-        Ok(1)
+                if let Some(mut player) = plugin_data.get_player(&players[0].get_id()) {
+                    players[0].set_permission(&node, value);
+                    player.set_permission(&node, value);
+                    sender.send_message(TextComponent::text(&format!(
+                        "Set permission \"{}\" on player \"{}\" to {}.",
+                        node,
+                        players[0].get_name(),
+                        value
+                    )));
+
+                    return Ok(1);
+                }
+
+                Err(CommandError::CommandFailed(TextComponent::text(
+                    "Failed to set permission.",
+                )))
+            }
+            _ => Err(CommandError::CommandFailed(TextComponent::text(
+                "Invalid arguments.",
+            ))),
+        }
     }
 }
