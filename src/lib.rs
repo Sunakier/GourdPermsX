@@ -120,6 +120,13 @@ impl Plugin for PermsPlugin {
             children: Vec::new(),
         })?;
 
+        context.register_permission(&Permission {
+            node: "gourd_perms:delete_group".into(),
+            description: "Deletes an existing group.".into(),
+            default: PermissionDefault::Op(PermissionLevel::One),
+            children: Vec::new(),
+        })?;
+
         context.register_command(set_permission_command(), "gourd_perms:set_permission");
         context.register_command(unset_permission_command(), "gourd_perms:unset_permission");
         context.register_command(check_permission_command(), "gourd_perms:check_permission");
@@ -129,6 +136,7 @@ impl Plugin for PermsPlugin {
         context.register_command(add_to_group_command(), "gourd_perms:add_to_group");
         context.register_command(remove_from_group_command(), "gourd_perms:remove_from_group");
         context.register_command(create_group_command(), "gourd_perms:create_group");
+        context.register_command(create_group_command(), "gourd_perms:delete_group");
 
         Ok(())
     }
