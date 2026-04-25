@@ -51,6 +51,8 @@ impl CommandHandler for UnsetPermissionCommandHandler {
                         players[0].get_name(),
                     )));
 
+                    plugin_data.save();
+
                     return Ok(1);
                 }
 

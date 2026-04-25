@@ -56,6 +56,8 @@ impl CommandHandler for SetPermissionCommandHandler {
                         value
                     )));
 
+                    plugin_data.save();
+
                     return Ok(1);
                 }
 

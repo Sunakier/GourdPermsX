@@ -65,6 +65,8 @@ impl CommandHandler for SetGroupPermissionCommandHandler {
                         }
                     }
 
+                    plugin_data.save();
+
                     return Ok(1);
                 }
 
