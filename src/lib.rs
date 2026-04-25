@@ -1,5 +1,6 @@
 use pumpkin_plugin_api::{
     Context, Plugin, PluginMetadata,
+    events::EventPriority,
     permission::{Permission, PermissionDefault, PermissionLevel},
 };
 use tracing::info;
@@ -19,11 +20,13 @@ use crate::{
     },
     config::PluginConfig,
     data::PluginData,
+    events::join::PlayerJoinHandler,
 };
 
 mod commands;
 mod config;
 mod data;
+mod events;
 
 struct PermsPlugin;
 impl Plugin for PermsPlugin {
@@ -51,6 +54,8 @@ impl Plugin for PermsPlugin {
         let mut plugin_data = PluginData::new();
         plugin_data.read_and_update();
         plugin_data.save();
+
+        context.register_event_handler(PlayerJoinHandler, EventPriority::Normal, true)?;
 
         context.register_permission(&Permission {
             node: "gourd_perms:set_permission".into(),

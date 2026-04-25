@@ -32,7 +32,8 @@ impl Group {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Player {
-    groups: HashMap<String, Group>,
+    pub groups: HashMap<String, Group>,
+    pub permissions: HashMap<String, bool>,
 }
 
 impl Player {
@@ -42,6 +43,18 @@ impl Player {
 
     pub fn remove_from_group(&mut self, group: Group) {
         self.groups.remove(&group.name);
+    }
+
+    pub fn set_permission(&mut self, node: &str, value: bool) {
+        self.permissions.insert(node.to_string(), value);
+    }
+
+    pub fn unset_permission(&mut self, node: &str) {
+        self.permissions.remove(node);
+    }
+
+    pub fn has_permission_set(&self, node: &str) -> Option<bool> {
+        self.permissions.get(node).copied()
     }
 }
 
