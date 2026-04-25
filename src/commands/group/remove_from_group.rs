@@ -14,7 +14,7 @@ pub fn remove_from_group_command() -> Command {
 
     let command = Command::new(&aliases, description);
 
-    let arg1 = CommandNode::argument("player", &ArgumentType::Players)
+    let arg1 = CommandNode::argument("players", &ArgumentType::Players)
         .execute(RemoveFromGroupCommandHandler);
     let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
         .execute(RemoveFromGroupCommandHandler);
@@ -34,7 +34,7 @@ impl CommandHandler for RemoveFromGroupCommandHandler {
         _server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
-        let players_value = args.get_value("player");
+        let players_value = args.get_value("players");
         let group_value = args.get_value("group");
 
         match (players_value, group_value) {
@@ -42,16 +42,18 @@ impl CommandHandler for RemoveFromGroupCommandHandler {
                 let mut plugin_data = PluginData::new();
                 plugin_data.read_and_update();
 
-                if let Some(group) = plugin_data.groups.get(&group_str)
-                    && let Some(player_data) = plugin_data.players.get_mut(&players[0].get_id())
-                {
-                    player_data.remove_from_group(group);
-                    sender.send_message(TextComponent::text(&format!(
-                        "Successfully removed {} from group \"{}\".",
-                        &players[0].get_name(),
-                        group_str
-                    )));
-                    plugin_data.save();
+                if let Some(group) = plugin_data.groups.get(&group_str) {
+                    for player in players {
+                        if let Some(player_data) = plugin_data.players.get_mut(&player.get_id()) {
+                            player_data.remove_from_group(group);
+                            sender.send_message(TextComponent::text(&format!(
+                                "Successfully removed {} from group \"{}\".",
+                                player.get_name(),
+                                group_str
+                            )));
+                            plugin_data.save();
+                        }
+                    }
 
                     return Ok(1);
                 }

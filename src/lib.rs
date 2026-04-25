@@ -13,7 +13,7 @@ use crate::{
             check_group_permission::check_group_permission_command,
             create_group::create_group_command, delete_group::delete_group_command,
             list_group_permissions::list_group_permissions_command,
-            remove_from_group::remove_from_group_command,
+            list_groups::list_groups_command, remove_from_group::remove_from_group_command,
             set_group_permission::set_group_permission_command,
             unset_group_permission::unset_group_permission_command,
         },
@@ -144,6 +144,20 @@ impl Plugin for PermsPlugin {
             children: Vec::new(),
         })?;
 
+        context.register_permission(&Permission {
+            node: "gourd_perms:list_groups".into(),
+            description: "Lists all groups and their weights.".into(),
+            default: PermissionDefault::Op(PermissionLevel::Four),
+            children: Vec::new(),
+        })?;
+
+        context.register_permission(&Permission {
+            node: "gourd_perms:list_player_groups".into(),
+            description: "Lists all groups added to a player.".into(),
+            default: PermissionDefault::Op(PermissionLevel::Four),
+            children: Vec::new(),
+        })?;
+
         context.register_command(set_permission_command(), "gourd_perms:set_permission");
         context.register_command(unset_permission_command(), "gourd_perms:unset_permission");
         context.register_command(check_permission_command(), "gourd_perms:check_permission");
@@ -159,6 +173,8 @@ impl Plugin for PermsPlugin {
             list_group_permissions_command(),
             "gourd_perms:list_group_permissions",
         );
+        context.register_command(list_groups_command(), "gourd_perms:list_groups");
+        //context.register_command(list_player_groups(), "gourd_perms:list_player_groups");
 
         Ok(())
     }

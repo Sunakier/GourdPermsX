@@ -12,7 +12,7 @@ pub fn check_permission_command() -> Command {
 
     let command = Command::new(&aliases, description);
 
-    let arg1 = CommandNode::argument("player", &ArgumentType::Players)
+    let arg1 = CommandNode::argument("players", &ArgumentType::Players)
         .execute(CheckPermissionCommandHandler);
     let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
         .execute(CheckPermissionCommandHandler);
@@ -32,23 +32,25 @@ impl CommandHandler for CheckPermissionCommandHandler {
         _server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
-        let players = args.get_value("player");
+        let players = args.get_value("players");
         let node = args.get_value("node");
 
         match (players, node) {
             (Arg::Players(players), Arg::Simple(node)) => {
-                let result = match players[0].has_permission_set(&node) {
-                    Some(true) => "set to true",
-                    Some(false) => "set to false",
-                    None => "not set",
-                };
+                for player in players {
+                    let result = match player.has_permission_set(&node) {
+                        Some(true) => "set to true",
+                        Some(false) => "set to false",
+                        None => "not set",
+                    };
 
-                sender.send_message(TextComponent::text(&format!(
-                    "Permission \"{}\" on player \"{}\" is {}.",
-                    node,
-                    players[0].get_name(),
-                    result
-                )));
+                    sender.send_message(TextComponent::text(&format!(
+                        "Permission \"{}\" on player \"{}\" is {}.",
+                        node,
+                        player.get_name(),
+                        result
+                    )));
+                }
             }
             _ => {
                 return Err(CommandError::CommandFailed(TextComponent::text(

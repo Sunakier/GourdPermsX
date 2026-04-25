@@ -35,6 +35,12 @@ impl CommandHandler for ListPermissionsCommandHandler {
 
         match players_value {
             Arg::Players(players) => {
+                if players.len() > 1 {
+                    return Err(CommandError::CommandFailed(TextComponent::text(
+                        "You can only list permissions for one player.",
+                    )));
+                }
+
                 let mut plugin_data = PluginData::new();
                 plugin_data.read_and_update();
 
