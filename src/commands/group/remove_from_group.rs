@@ -9,7 +9,7 @@ use pumpkin_plugin_api::{
 use crate::data::PluginData;
 
 pub fn remove_from_group_command() -> Command {
-    let aliases = ["remove_to_group".to_string()];
+    let aliases = ["remove_from_group".to_string()];
     let description = "Removes a group from a player.";
 
     let command = Command::new(&aliases, description);
@@ -31,27 +31,29 @@ impl CommandHandler for RemoveFromGroupCommandHandler {
     fn handle(
         &self,
         sender: CommandSender,
-        server: Server,
+        _server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
-        let player = args.get_value("player");
-        let group = args.get_value("group");
+        let players_value = args.get_value("player");
+        let group_value = args.get_value("group");
 
-        match (player, group) {
-            (Arg::Simple(player_str), Arg::Simple(group_str)) => {
+        match (players_value, group_value) {
+            (Arg::Players(players), Arg::Simple(group_str)) => {
                 let mut plugin_data = PluginData::new();
                 plugin_data.read_and_update();
 
                 if let Some(group) = plugin_data.groups.get(&group_str)
-                    && let Some(server_player) = server.get_player_by_name(&player_str)
-                    && let Some(player) = plugin_data.players.get_mut(&server_player.get_id())
+                    && let Some(player_data) = plugin_data.players.get_mut(&players[0].get_id())
                 {
-                    player.remove_from_group(group);
+                    player_data.remove_from_group(group);
                     sender.send_message(TextComponent::text(&format!(
-                        "Successfully removeed {} to group \"{}\".",
-                        player_str, group_str
+                        "Successfully removed {} from group \"{}\".",
+                        &players[0].get_name(),
+                        group_str
                     )));
                     plugin_data.save();
+
+                    return Ok(1);
                 }
 
                 Err(CommandError::CommandFailed(TextComponent::text(
