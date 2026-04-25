@@ -11,7 +11,7 @@ use crate::{
         group::{
             add_to_group::add_to_group_command,
             check_group_permission::check_group_permission_command,
-            remove_from_group::remove_from_group_command,
+            create_group::create_group_command, remove_from_group::remove_from_group_command,
             set_group_permission::set_group_permission_command,
             unset_group_permission::unset_group_permission_command,
         },
@@ -113,6 +113,13 @@ impl Plugin for PermsPlugin {
             children: Vec::new(),
         })?;
 
+        context.register_permission(&Permission {
+            node: "gourd_perms:create_group".into(),
+            description: "Creates a group with a specified name and weight.".into(),
+            default: PermissionDefault::Op(PermissionLevel::One),
+            children: Vec::new(),
+        })?;
+
         context.register_command(set_permission_command(), "gourd_perms:set_permission");
         context.register_command(unset_permission_command(), "gourd_perms:unset_permission");
         context.register_command(check_permission_command(), "gourd_perms:check_permission");
@@ -121,6 +128,7 @@ impl Plugin for PermsPlugin {
         context.register_command(unset_group_permission_command(), "gourd_perms:unset_group");
         context.register_command(add_to_group_command(), "gourd_perms:add_to_group");
         context.register_command(remove_from_group_command(), "gourd_perms:remove_from_group");
+        context.register_command(create_group_command(), "gourd_perms:create_group");
 
         Ok(())
     }
