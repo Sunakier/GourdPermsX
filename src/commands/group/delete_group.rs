@@ -1,14 +1,12 @@
-use std::collections::HashMap;
-
 use pumpkin_plugin_api::{
     command::{Command, CommandError, CommandNode, CommandSender, ConsumedArgs},
-    command_wit::{Arg, ArgumentType, Number, StringType},
+    command_wit::{Arg, ArgumentType, StringType},
     commands::CommandHandler,
     server::Server,
     text::TextComponent,
 };
 
-use crate::data::{Group, PluginData};
+use crate::data::PluginData;
 
 pub fn delete_group_command() -> Command {
     let aliases = ["delete_group".to_string()];
