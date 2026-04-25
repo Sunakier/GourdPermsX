@@ -11,7 +11,8 @@ use crate::{
         group::{
             add_to_group::add_to_group_command,
             check_group_permission::check_group_permission_command,
-            create_group::create_group_command, remove_from_group::remove_from_group_command,
+            create_group::create_group_command, delete_group::delete_group_command,
+            remove_from_group::remove_from_group_command,
             set_group_permission::set_group_permission_command,
             unset_group_permission::unset_group_permission_command,
         },
@@ -136,7 +137,7 @@ impl Plugin for PermsPlugin {
         context.register_command(add_to_group_command(), "gourd_perms:add_to_group");
         context.register_command(remove_from_group_command(), "gourd_perms:remove_from_group");
         context.register_command(create_group_command(), "gourd_perms:create_group");
-        context.register_command(create_group_command(), "gourd_perms:delete_group");
+        context.register_command(delete_group_command(), "gourd_perms:delete_group");
 
         Ok(())
     }
