@@ -36,3 +36,4 @@ Configuration is done through the `config.json` file in the `plugins/gourd_perms
 - [x] Pretty, colored messages
 - [ ] Store data in a DB rather than `data.json`
 - [ ] Rank color, prefix, and suffix (optional through config)
+- [ ] Specific permissions for each command
