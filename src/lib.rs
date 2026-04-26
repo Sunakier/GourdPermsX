@@ -1,3 +1,5 @@
+use std::sync::{Arc, RwLock};
+
 use pumpkin_plugin_api::{
     Context, Plugin, PluginMetadata,
     events::EventPriority,
@@ -31,10 +33,20 @@ mod config;
 mod data;
 mod events;
 
-struct PermsPlugin;
+struct PermsPlugin {
+    config: Arc<RwLock<PluginConfig>>,
+    data: Arc<RwLock<PluginData>>,
+}
+
 impl Plugin for PermsPlugin {
     fn new() -> Self {
-        PermsPlugin
+        let plugin_config = PluginConfig::new();
+        let plugin_data = PluginData::new();
+
+        PermsPlugin {
+            config: Arc::new(RwLock::new(plugin_config)),
+            data: Arc::new(RwLock::new(plugin_data)),
+        }
     }
 
     fn metadata(&self) -> PluginMetadata {
@@ -50,13 +62,15 @@ impl Plugin for PermsPlugin {
     fn on_load(&mut self, context: Context) -> pumpkin_plugin_api::Result<()> {
         info!("Gourd Perms for PumpkinMC loaded.");
 
-        let mut plugin_config = PluginConfig::new();
-        plugin_config.read_and_update();
-        plugin_config.save();
+        {
+            let mut config = self.config.write().unwrap();
+            config.read_and_update();
+            config.save();
 
-        let mut plugin_data = PluginData::new();
-        plugin_data.read_and_update();
-        plugin_data.save();
+            let mut data = self.data.write().unwrap();
+            data.read_and_update();
+            data.save();
+        }
 
         context.register_event_handler(PlayerJoinHandler, EventPriority::Normal, true)?;
 
@@ -158,7 +172,10 @@ impl Plugin for PermsPlugin {
             children: Vec::new(),
         })?;
 
-        context.register_command(set_permission_command(), "gourd_perms:set_permission");
+        context.register_command(
+            set_permission_command(Arc::clone(&self.data)),
+            "gourd_perms:set_permission",
+        );
         context.register_command(unset_permission_command(), "gourd_perms:unset_permission");
         context.register_command(check_permission_command(), "gourd_perms:check_permission");
         context.register_command(check_group_permission_command(), "gourd_perms:check_group");
