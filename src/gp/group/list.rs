@@ -4,7 +4,6 @@ use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     commands::CommandHandler,
     server::Server,
-    text::TextComponent,
 };
 use pumpkin_text_parser::parse_message;
 
