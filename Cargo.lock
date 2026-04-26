@@ -113,6 +113,7 @@ name = "gourd-perms"
 version = "0.1.0"
 dependencies = [
  "pumpkin-plugin-api",
+ "pumpkin-text-parser",
  "rusqlite",
  "serde",
  "serde_json",
@@ -338,6 +339,14 @@ dependencies = [
  "tracing",
  "tracing-serde-structured",
  "wit-bindgen",
+]
+
+[[package]]
+name = "pumpkin-text-parser"
+version = "0.1.0"
+source = "git+https://codeberg.org/stormyyy/pumpkin-text-parser#70985e76154e30d30bcf118055775eca22d650a4"
+dependencies = [
+ "pumpkin-plugin-api",
 ]
 
 [[package]]

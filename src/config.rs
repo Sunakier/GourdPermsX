@@ -5,11 +5,26 @@ use tracing::error;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct PluginConfig {}
+pub struct PluginConfig {
+    pub color: ConfigColor,
+}
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct ConfigColor {
+    pub brand: String,
+    pub primary: String,
+    pub secondary: String,
+}
 
 impl PluginConfig {
     pub fn new() -> Self {
-        Self {}
+        Self {
+            color: ConfigColor {
+                brand: "#fc0a6f".to_string(),
+                primary: "#fcbde3".to_string(),
+                secondary: "#aa37fc".to_string(),
+            },
+        }
     }
 
     pub fn read(&self) -> Result<PluginConfig, String> {

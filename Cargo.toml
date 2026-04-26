@@ -8,6 +8,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 pumpkin-plugin-api = { version = "0.1.0", git = "https://github.com/Pumpkin-MC/Pumpkin", package = "pumpkin-plugin-api" }
+pumpkin-text-parser = { git = "https://codeberg.org/stormyyy/pumpkin-text-parser" }
 serde = "1.0.228"
 serde_json = "1.0.149"
 tracing = "0.1"

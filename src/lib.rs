@@ -68,7 +68,10 @@ impl Plugin for PermsPlugin {
             children: Vec::new(),
         })?;
 
-        context.register_command(gp::gp::gp_cmd(Arc::clone(&self.data)), "gourd_perms:admin");
+        context.register_command(
+            gp::gp::gp_cmd(Arc::clone(&self.data), Arc::clone(&self.config)),
+            "gourd_perms:admin",
+        );
 
         Ok(())
     }

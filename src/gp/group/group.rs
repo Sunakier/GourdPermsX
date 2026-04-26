@@ -6,11 +6,15 @@ use pumpkin_plugin_api::{
 };
 
 use crate::{
+    config::PluginConfig,
     data::PluginData,
     gp::group::{create, delete, list, permission::permission},
 };
 
-pub fn group_command(plugin_data: Arc<RwLock<PluginData>>) -> CommandNode {
+pub fn group_command(
+    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
+) -> CommandNode {
     let group_node = CommandNode::literal("group");
     group_node.then(create::create_cmd(Arc::clone(&plugin_data)));
     group_node.then(delete::delete_cmd(Arc::clone(&plugin_data)));
