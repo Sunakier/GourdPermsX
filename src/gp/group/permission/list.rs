@@ -7,19 +7,26 @@ use pumpkin_plugin_api::{
     server::Server,
     text::TextComponent,
 };
+use pumpkin_text_parser::parse_message;
 
-use crate::data::PluginData;
+use crate::{config::PluginConfig, data::PluginData};
 
 // /gp group permission list
-pub fn list_cmd(plugin_data: Arc<RwLock<PluginData>>) -> CommandNode {
-    let list_cmd =
-        CommandNode::literal("list").execute(ListPermissionsCommandHandler { plugin_data });
+pub fn list_cmd(
+    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
+) -> CommandNode {
+    let list_cmd = CommandNode::literal("list").execute(ListPermissionsCommandHandler {
+        plugin_data,
+        plugin_config,
+    });
 
     list_cmd
 }
 
 pub struct ListPermissionsCommandHandler {
     plugin_data: Arc<RwLock<PluginData>>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
 }
 
 impl CommandHandler for ListPermissionsCommandHandler {
@@ -34,15 +41,30 @@ impl CommandHandler for ListPermissionsCommandHandler {
         match group_value {
             Arg::Simple(group) => {
                 let plugin_data = self.plugin_data.read().unwrap();
+                let plugin_config = self.plugin_config.read().unwrap();
+                let brand = plugin_config.color.brand.clone();
+                let primary = plugin_config.color.primary.clone();
+                let secondary = plugin_config.color.secondary.clone();
 
                 if let Some(group_data) = plugin_data.groups.get(&group) {
-                    let mut msgs: Vec<String> = Vec::new();
+                    let message = parse_message(&format!(
+                        "&f[&{brand}GourdPerms&f] Group &{secondary}{}&{primary} Permissions:",
+                        group
+                    ));
 
                     for (node, value) in group_data.permissions.iter() {
-                        msgs.push(format!("{} - {}", node, value));
+                        let value_color = match value {
+                            true => "a",
+                            false => "c",
+                        };
+
+                        message.add_child(parse_message(&format!(
+                            "\n&{secondary}{}&{primary}: &{value_color}{}",
+                            node, value
+                        )));
                     }
 
-                    sender.send_message(TextComponent::text(&msgs.join("\n")));
+                    sender.send_message(message);
 
                     return Ok(1);
                 }

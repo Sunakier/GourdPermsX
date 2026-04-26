@@ -14,10 +14,22 @@ pub fn permission_cmd(
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
     let permission_cmd = CommandNode::literal("permission");
-    permission_cmd.then(check::check_cmd(Arc::clone(&plugin_data)));
-    permission_cmd.then(set::set_cmd(Arc::clone(&plugin_data)));
-    permission_cmd.then(unset::unset_cmd(Arc::clone(&plugin_data)));
-    permission_cmd.then(list::list_cmd(Arc::clone(&plugin_data)));
+    permission_cmd.then(check::check_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    permission_cmd.then(set::set_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    permission_cmd.then(unset::unset_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    permission_cmd.then(list::list_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
 
     permission_cmd
 }

@@ -7,16 +7,24 @@ use pumpkin_plugin_api::{
     server::Server,
     text::TextComponent,
 };
+use pumpkin_text_parser::parse_message;
 
-use crate::data::PluginData;
+use crate::{config::PluginConfig, data::PluginData};
 
 // /gp group permission set
-pub fn set_cmd(plugin_data: Arc<RwLock<PluginData>>) -> CommandNode {
+pub fn set_cmd(
+    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
+) -> CommandNode {
     let set_cmd = CommandNode::literal("set");
 
     let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable));
-    let arg2 = CommandNode::argument("value", &ArgumentType::Bool)
-        .execute(SetGroupPermissionCommandHandler { plugin_data });
+    let arg2 = CommandNode::argument("value", &ArgumentType::Bool).execute(
+        SetGroupPermissionCommandHandler {
+            plugin_data,
+            plugin_config,
+        },
+    );
 
     arg1.then(arg2);
     set_cmd.then(arg1);
@@ -26,6 +34,7 @@ pub fn set_cmd(plugin_data: Arc<RwLock<PluginData>>) -> CommandNode {
 
 pub struct SetGroupPermissionCommandHandler {
     plugin_data: Arc<RwLock<PluginData>>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
 }
 
 impl CommandHandler for SetGroupPermissionCommandHandler {
@@ -42,11 +51,21 @@ impl CommandHandler for SetGroupPermissionCommandHandler {
         match (group, node, value) {
             (Arg::Simple(group_str), Arg::Simple(node), Arg::Bool(value)) => {
                 let mut plugin_data = self.plugin_data.write().unwrap();
+                let plugin_config = self.plugin_config.read().unwrap();
+                let brand = plugin_config.color.brand.clone();
+                let primary = plugin_config.color.primary.clone();
+                let secondary = plugin_config.color.secondary.clone();
 
                 if let Some(mut group) = plugin_data.groups.get_mut(&group_str).cloned() {
                     group.set_permission(&node, value);
-                    sender.send_message(TextComponent::text(&format!(
-                        "Set permission \"{}\" on group \"{}\" to {}.",
+
+                    let value_color = match value {
+                        true => "a",
+                        false => "c",
+                    };
+
+                    sender.send_message(parse_message(&format!(
+                        "&f[&{brand}GourdPerms&f]&{primary} Set permission &{secondary}{}&{primary} on group &{secondary}{}&{primary} to &{value_color}{}&{primary}.",
                         node, group_str, value
                     )));
 

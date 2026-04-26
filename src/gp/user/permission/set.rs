@@ -59,8 +59,14 @@ impl CommandHandler for SetPermissionCommandHandler {
                     if let Some(player_data) = plugin_data.players.get_mut(&player.get_id()) {
                         player.set_permission(&node, value);
                         player_data.set_permission(&node, value);
+
+                        let value_color = match value {
+                            true => "a",
+                            false => "c",
+                        };
+
                         sender.send_message(parse_message(&format!(
-                            "&f[&{brand}GourdPerms&f]&{primary} Set permission &{secondary}{}&{primary} on player &{secondary}{}&{primary} to &{secondary}{}&{primary}.",
+                            "&f[&{brand}GourdPerms&f]&{primary} Set permission &{secondary}{}&{primary} on player &{secondary}{}&{primary} to &{value_color}{}&{primary}.",
                             node,
                             player.get_name(),
                             value
