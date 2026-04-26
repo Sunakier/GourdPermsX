@@ -1,0 +1,19 @@
+use std::sync::{Arc, RwLock};
+
+use pumpkin_plugin_api::command::CommandNode;
+
+use crate::{
+    data::PluginData,
+    gp::user::permission::{check, list, set, unset},
+};
+
+// /gp user permission
+pub fn permission_cmd(plugin_data: Arc<RwLock<PluginData>>) -> CommandNode {
+    let permission_cmd = CommandNode::literal("permission");
+    permission_cmd.then(set::set_cmd(Arc::clone(&plugin_data)));
+    permission_cmd.then(unset::unset_cmd(Arc::clone(&plugin_data)));
+    permission_cmd.then(list::list_cmd(Arc::clone(&plugin_data)));
+    permission_cmd.then(check::check_cmd());
+
+    permission_cmd
+}

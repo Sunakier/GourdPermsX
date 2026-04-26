@@ -2,23 +2,27 @@
 A permissions & ranks plugin for PumpkinMC.
 
 ## Commands
-
-### Players
-
-* `/set_permission` [player] [node] [value] - sets a permission node on a player to `true` or `false`.
-* `/unset_permission` [player] [node] - removes a set permission node from a player.
-* `/check_permission` [player] [node] - checks if a player's permission node is set to `true`, `false`, or not set.
-* `/list_permissions` [player] - lists all set permission nodes on a player.
-* `/add_to_group` [player] [group] - adds a player to a group.
-* `/remove_from_group` [player] [group] - removes a player from a group.
-* `/list_player_groups` [player] - lists all groups added to a player. (TODO)
-### Groups
-
-* `/create_group` [group_name] - creates a new group.
-* `/delete_group` [group] - deletes an existing group.
-* `/list_groups` - lists all groups and their weights.
-* `/set_group_permission` [group] [node] [value] - sets a permission node on a group.
-* `/unset_group_permission` [group] [node] - removes a set permission node from a group.
+`/gp` 
+* `user` {user}
+	* `permission`
+		* `set` {node} {value} - sets a permission node on a player to `true` or `false`.
+		* `unset` {node} - removes a set permission node from a player.
+		* `list` - lists all set permission nodes on a player.
+		* `check` {node} - checks what a player's permission node is set to.
+	 * `group`
+		 * `add` {group_name} - adds the player to a group.
+		 * `remove` {group_name} - removes the player from a group.
+		 * `list` - lists all groups the player is added to.
+* `group`
+	* `list` - lists all available groups and their weights (priority over each other).
+	* `create` {group_name} {weight} - creates a new group with a specified weight.
+	* `delete` {group_name} - delete an existing group.
+	* {group_name}
+		* `permission`
+			* `set` {node} {value} - sets a permission node on a group to `true` or `false`.
+			* `unset` {remove} - removes a set permission node from a group.
+			* `list` - lists all set permission nodes on a group.
+			* `check` {node} - checks what a group's permission node is set to.
 
 ## Configuration
 Configuration is done through the `config.json` file in the `plugins/gourd_perms` directory. A server restart is required for configuration changes to take place.
