@@ -3,6 +3,9 @@ A permissions & ranks plugin for PumpkinMC.
 
 This plugin does not take over the vanilla permissions check system, but uses it.
 
+## AI Disclaimer
+There was NO AI used in the development of this plugin, although it WAS in [this crate](https://codeberg.org/stormyyy/pumpkin-text-parser) I used for easy color formatting.
+
 ## Commands
 `/gp` 
 * `user` {user}
