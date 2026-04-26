@@ -60,7 +60,7 @@ impl CommandHandler for SetPermissionCommandHandler {
                         player.set_permission(&node, value);
                         player_data.set_permission(&node, value);
                         sender.send_message(parse_message(&format!(
-                            "&f[&{brand}GourdPerms&f] &{primary}Set permission &{secondary}{}&{primary} on player &{secondary}{}&{primary} to &{secondary}{}&{primary}.",
+                            "&f[&{brand}GourdPerms&f]&{primary} Set permission &{secondary}{}&{primary} on player &{secondary}{}&{primary} to &{secondary}{}&{primary}.",
                             node,
                             player.get_name(),
                             value

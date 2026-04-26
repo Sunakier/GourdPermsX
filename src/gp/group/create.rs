@@ -10,18 +10,28 @@ use pumpkin_plugin_api::{
     server::Server,
     text::TextComponent,
 };
+use pumpkin_text_parser::parse_message;
 
-use crate::data::{Group, PluginData};
+use crate::{
+    config::PluginConfig,
+    data::{Group, PluginData},
+};
 
 // /gp group create
-pub fn create_cmd(plugin_data: Arc<RwLock<PluginData>>) -> CommandNode {
+pub fn create_cmd(
+    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
+) -> CommandNode {
     let create_cmd = CommandNode::literal("create");
     let arg1 = CommandNode::argument("group_name", &ArgumentType::String(StringType::SingleWord));
     let arg2 = CommandNode::argument(
         "weight",
         &ArgumentType::Integer((Some(0), Some(u16::MAX as i32))),
     )
-    .execute(CreateGroupCommandHandler { plugin_data });
+    .execute(CreateGroupCommandHandler {
+        plugin_data,
+        plugin_config,
+    });
 
     arg1.then(arg2);
     create_cmd.then(arg1);
@@ -31,6 +41,7 @@ pub fn create_cmd(plugin_data: Arc<RwLock<PluginData>>) -> CommandNode {
 
 pub struct CreateGroupCommandHandler {
     plugin_data: Arc<RwLock<PluginData>>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
 }
 
 impl CommandHandler for CreateGroupCommandHandler {
@@ -49,10 +60,14 @@ impl CommandHandler for CreateGroupCommandHandler {
                     && let Number::Int32(weight) = weight
                 {
                     let mut plugin_data = self.plugin_data.write().unwrap();
+                    let plugin_config = self.plugin_config.read().unwrap();
+                    let brand = plugin_config.color.brand.clone();
+                    let primary = plugin_config.color.primary.clone();
+                    let secondary = plugin_config.color.secondary.clone();
 
                     if !plugin_data.groups.contains_key(&group_name) {
-                        sender.send_message(TextComponent::text(&format!(
-                            "Successfully created group \"{}\" with a weight of {}.",
+                        sender.send_message(parse_message(&format!(
+                            "&f[&{brand}GourdPerms&f]&{primary} Successfully created group &{secondary}{}&{primary} with a weight of &{secondary}{}&{primary}.",
                             group_name, weight
                         )));
 
