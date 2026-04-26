@@ -1,3 +1,5 @@
+use std::sync::{Arc, RwLock};
+
 use pumpkin_plugin_api::{
     command::{Command, CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType},
@@ -8,21 +10,23 @@ use pumpkin_plugin_api::{
 
 use crate::data::PluginData;
 
-pub fn list_permissions_command() -> Command {
+pub fn list_permissions_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = ["list_permissions".to_string(), "list_perms".to_string()];
     let description = "Lists the permission nodes a player has set on them.";
 
-    let arg1 = CommandNode::argument("player", &ArgumentType::Players)
-        .execute(ListPermissionsCommandHandler);
+    let command =
+        Command::new(&aliases, description).execute(ListPermissionsCommandHandler { plugin_data });
 
-    let command = Command::new(&aliases, description).execute(ListPermissionsCommandHandler);
+    let arg1 = CommandNode::argument("player", &ArgumentType::Players);
 
     command.then(arg1);
 
     command
 }
 
-pub struct ListPermissionsCommandHandler;
+pub struct ListPermissionsCommandHandler {
+    plugin_data: Arc<RwLock<PluginData>>,
+}
 
 impl CommandHandler for ListPermissionsCommandHandler {
     fn handle(
@@ -41,8 +45,7 @@ impl CommandHandler for ListPermissionsCommandHandler {
                     )));
                 }
 
-                let mut plugin_data = PluginData::new();
-                plugin_data.read_and_update();
+                let plugin_data = self.plugin_data.read().unwrap();
 
                 if let Some(player_data) = plugin_data.players.get(&players[0].get_id()) {
                     let mut msgs: Vec<String> = Vec::new();

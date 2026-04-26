@@ -21,4 +21,4 @@ A permissions & ranks plugin for PumpkinMC.
 * `/unset_group_permission` [group] [node] - removes a set permission node from a group.
 
 ## Configuration
-Configuration is done through the `config.json` file in the `plugins/gourd_perms` directory. A server restart is not needed after config changes.
+Configuration is done through the `config.json` file in the `plugins/gourd_perms` directory. A server restart is required for configuration changes to take place.

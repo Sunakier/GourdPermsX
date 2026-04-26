@@ -1,3 +1,5 @@
+use std::sync::{Arc, RwLock};
+
 use pumpkin_plugin_api::{
     command::{Command, CommandError, CommandSender, ConsumedArgs},
     commands::CommandHandler,
@@ -7,14 +9,16 @@ use pumpkin_plugin_api::{
 
 use crate::data::{Group, PluginData};
 
-pub fn list_groups_command() -> Command {
+pub fn list_groups_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = ["list_groups".to_string()];
     let description = "Lists all groups and their weights.";
 
-    Command::new(&aliases, description).execute(ListGroupsCommandHandler)
+    Command::new(&aliases, description).execute(ListGroupsCommandHandler { plugin_data })
 }
 
-pub struct ListGroupsCommandHandler;
+pub struct ListGroupsCommandHandler {
+    plugin_data: Arc<RwLock<PluginData>>,
+}
 
 impl CommandHandler for ListGroupsCommandHandler {
     fn handle(
@@ -23,8 +27,7 @@ impl CommandHandler for ListGroupsCommandHandler {
         _server: Server,
         _args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
-        let mut plugin_data = PluginData::new();
-        plugin_data.read_and_update();
+        let plugin_data = self.plugin_data.write().unwrap();
 
         let mut msgs: Vec<String> = Vec::new();
 

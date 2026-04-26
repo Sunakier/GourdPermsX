@@ -1,3 +1,5 @@
+use std::sync::{Arc, RwLock};
+
 use pumpkin_plugin_api::{
     command::{Command, CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
@@ -8,24 +10,26 @@ use pumpkin_plugin_api::{
 
 use crate::data::PluginData;
 
-pub fn list_group_permissions_command() -> Command {
+pub fn list_group_permissions_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = [
         "list_group_permissions".to_string(),
         "list_group_perms".to_string(),
     ];
     let description = "Lists the permission nodes a group has set on it.";
 
-    let arg1 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
-        .execute(ListPermissionsCommandHandler);
+    let command =
+        Command::new(&aliases, description).execute(ListPermissionsCommandHandler { plugin_data });
 
-    let command = Command::new(&aliases, description).execute(ListPermissionsCommandHandler);
+    let arg1 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord));
 
     command.then(arg1);
 
     command
 }
 
-pub struct ListPermissionsCommandHandler;
+pub struct ListPermissionsCommandHandler {
+    plugin_data: Arc<RwLock<PluginData>>,
+}
 
 impl CommandHandler for ListPermissionsCommandHandler {
     fn handle(
@@ -38,8 +42,7 @@ impl CommandHandler for ListPermissionsCommandHandler {
 
         match group_value {
             Arg::Simple(group) => {
-                let mut plugin_data = PluginData::new();
-                plugin_data.read_and_update();
+                let plugin_data = self.plugin_data.read().unwrap();
 
                 if let Some(group_data) = plugin_data.groups.get(&group) {
                     let mut msgs: Vec<String> = Vec::new();

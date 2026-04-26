@@ -1,3 +1,5 @@
+use std::sync::{Arc, RwLock};
+
 use pumpkin_plugin_api::{
     command::{Command, CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
@@ -8,19 +10,18 @@ use pumpkin_plugin_api::{
 
 use crate::data::PluginData;
 
-pub fn unset_group_permission_command() -> Command {
+pub fn unset_group_permission_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = [
         "unset_group_permission".to_string(),
         "unset_group_perm".to_string(),
     ];
     let description = "Unsets a permission node's value on a group.";
 
-    let command = Command::new(&aliases, description);
+    let command = Command::new(&aliases, description)
+        .execute(UnsetGroupPermissionCommandHandler { plugin_data });
 
-    let arg1 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
-        .execute(UnsetGroupPermissionCommandHandler);
-    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
-        .execute(UnsetGroupPermissionCommandHandler);
+    let arg1 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord));
+    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable));
 
     arg1.then(arg2);
     command.then(arg1);
@@ -28,7 +29,9 @@ pub fn unset_group_permission_command() -> Command {
     command
 }
 
-pub struct UnsetGroupPermissionCommandHandler;
+pub struct UnsetGroupPermissionCommandHandler {
+    plugin_data: Arc<RwLock<PluginData>>,
+}
 
 impl CommandHandler for UnsetGroupPermissionCommandHandler {
     fn handle(
@@ -42,10 +45,9 @@ impl CommandHandler for UnsetGroupPermissionCommandHandler {
 
         match (group, node) {
             (Arg::Simple(group_str), Arg::Simple(node)) => {
-                let mut plugin_data = PluginData::new();
-                plugin_data.read_and_update();
+                let mut plugin_data = self.plugin_data.write().unwrap();
 
-                if let Some(group) = plugin_data.groups.get_mut(&group_str) {
+                if let Some(mut group) = plugin_data.groups.get_mut(&group_str).cloned() {
                     group.unset_permission(&node);
                     sender.send_message(TextComponent::text(&format!(
                         "Unset permission \"{}\" on group \"{}\".",

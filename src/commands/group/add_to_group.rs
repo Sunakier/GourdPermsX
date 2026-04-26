@@ -1,3 +1,5 @@
+use std::sync::{Arc, RwLock};
+
 use pumpkin_plugin_api::{
     command::{Command, CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
@@ -8,16 +10,15 @@ use pumpkin_plugin_api::{
 
 use crate::data::PluginData;
 
-pub fn add_to_group_command() -> Command {
+pub fn add_to_group_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = ["add_to_group".to_string()];
     let description = "Adds a group to a player.";
 
-    let command = Command::new(&aliases, description);
+    let command =
+        Command::new(&aliases, description).execute(AddToGroupCommandHandler { plugin_data });
 
-    let arg1 =
-        CommandNode::argument("players", &ArgumentType::Players).execute(AddToGroupCommandHandler);
-    let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
-        .execute(AddToGroupCommandHandler);
+    let arg1 = CommandNode::argument("players", &ArgumentType::Players);
+    let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord));
 
     arg1.then(arg2);
     command.then(arg1);
@@ -25,7 +26,9 @@ pub fn add_to_group_command() -> Command {
     command
 }
 
-pub struct AddToGroupCommandHandler;
+pub struct AddToGroupCommandHandler {
+    plugin_data: Arc<RwLock<PluginData>>,
+}
 
 impl CommandHandler for AddToGroupCommandHandler {
     fn handle(
@@ -39,10 +42,9 @@ impl CommandHandler for AddToGroupCommandHandler {
 
         match (players_value, group_value) {
             (Arg::Players(players), Arg::Simple(group_str)) => {
-                let mut plugin_data = PluginData::new();
-                plugin_data.read_and_update();
+                let mut plugin_data = self.plugin_data.write().unwrap();
 
-                if let Some(group) = plugin_data.groups.get(&group_str) {
+                if let Some(group) = plugin_data.groups.get(&group_str).cloned() {
                     for player in players.iter() {
                         if let Some(player_data) = plugin_data.players.get_mut(&player.get_id()) {
                             player_data.add_to_group(group.clone());

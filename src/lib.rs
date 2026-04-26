@@ -176,21 +176,51 @@ impl Plugin for PermsPlugin {
             set_permission_command(Arc::clone(&self.data)),
             "gourd_perms:set_permission",
         );
-        context.register_command(unset_permission_command(), "gourd_perms:unset_permission");
-        context.register_command(check_permission_command(), "gourd_perms:check_permission");
-        context.register_command(check_group_permission_command(), "gourd_perms:check_group");
-        context.register_command(set_group_permission_command(), "gourd_perms:set_group");
-        context.register_command(unset_group_permission_command(), "gourd_perms:unset_group");
-        context.register_command(add_to_group_command(), "gourd_perms:add_to_group");
-        context.register_command(remove_from_group_command(), "gourd_perms:remove_from_group");
-        context.register_command(create_group_command(), "gourd_perms:create_group");
-        context.register_command(delete_group_command(), "gourd_perms:delete_group");
-        context.register_command(list_permissions_command(), "gourd_perms:list_permissions");
         context.register_command(
-            list_group_permissions_command(),
+            unset_permission_command(Arc::clone(&self.data)),
+            "gourd_perms:unset_permission",
+        );
+        context.register_command(check_permission_command(), "gourd_perms:check_permission");
+        context.register_command(
+            check_group_permission_command(Arc::clone(&self.data)),
+            "gourd_perms:check_group",
+        );
+        context.register_command(
+            set_group_permission_command(Arc::clone(&self.data)),
+            "gourd_perms:set_group",
+        );
+        context.register_command(
+            unset_group_permission_command(Arc::clone(&self.data)),
+            "gourd_perms:unset_group",
+        );
+        context.register_command(
+            add_to_group_command(Arc::clone(&self.data)),
+            "gourd_perms:add_to_group",
+        );
+        context.register_command(
+            remove_from_group_command(Arc::clone(&self.data)),
+            "gourd_perms:remove_from_group",
+        );
+        context.register_command(
+            create_group_command(Arc::clone(&self.data)),
+            "gourd_perms:create_group",
+        );
+        context.register_command(
+            delete_group_command(Arc::clone(&self.data)),
+            "gourd_perms:delete_group",
+        );
+        context.register_command(
+            list_permissions_command(Arc::clone(&self.data)),
+            "gourd_perms:list_permissions",
+        );
+        context.register_command(
+            list_group_permissions_command(Arc::clone(&self.data)),
             "gourd_perms:list_group_permissions",
         );
-        context.register_command(list_groups_command(), "gourd_perms:list_groups");
+        context.register_command(
+            list_groups_command(Arc::clone(&self.data)),
+            "gourd_perms:list_groups",
+        );
         //context.register_command(list_player_groups(), "gourd_perms:list_player_groups");
 
         Ok(())

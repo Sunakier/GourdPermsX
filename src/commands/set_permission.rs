@@ -7,7 +7,6 @@ use pumpkin_plugin_api::{
     server::Server,
     text::TextComponent,
 };
-use tracing::info;
 
 use crate::data::PluginData;
 
@@ -15,12 +14,12 @@ pub fn set_permission_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = ["set_permission".to_string(), "set_perm".to_string()];
     let description = "Sets a permission node's value on a player.";
 
-    let command = Command::new(&aliases, description);
+    let command =
+        Command::new(&aliases, description).execute(SetPermissionCommandHandler { plugin_data });
 
     let arg1 = CommandNode::argument("players", &ArgumentType::Players);
     let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable));
-    let arg3 = CommandNode::argument("value", &ArgumentType::Bool)
-        .execute(SetPermissionCommandHandler { plugin_data });
+    let arg3 = CommandNode::argument("value", &ArgumentType::Bool);
 
     arg2.then(arg3);
     arg1.then(arg2);
@@ -46,11 +45,7 @@ impl CommandHandler for SetPermissionCommandHandler {
 
         match (players, node, value) {
             (Arg::Players(players), Arg::Simple(node), Arg::Bool(value)) => {
-                //let mut plugin_data = self.plugin_data.write().unwrap();
-                let mut plugin_data = PluginData::new();
-                plugin_data.read_and_update();
-
-                //info!("{:?}", self.plugin_data.write());
+                let mut plugin_data = self.plugin_data.write().unwrap();
 
                 for player in players {
                     if let Some(player_data) = plugin_data.players.get_mut(&player.get_id()) {

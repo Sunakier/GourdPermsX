@@ -1,3 +1,5 @@
+use std::sync::{Arc, RwLock};
+
 use pumpkin_plugin_api::{
     command::{Command, CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
@@ -8,16 +10,15 @@ use pumpkin_plugin_api::{
 
 use crate::data::PluginData;
 
-pub fn remove_from_group_command() -> Command {
+pub fn remove_from_group_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = ["remove_from_group".to_string()];
     let description = "Removes a group from a player.";
 
-    let command = Command::new(&aliases, description);
+    let command =
+        Command::new(&aliases, description).execute(RemoveFromGroupCommandHandler { plugin_data });
 
-    let arg1 = CommandNode::argument("players", &ArgumentType::Players)
-        .execute(RemoveFromGroupCommandHandler);
-    let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
-        .execute(RemoveFromGroupCommandHandler);
+    let arg1 = CommandNode::argument("players", &ArgumentType::Players);
+    let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord));
 
     arg1.then(arg2);
     command.then(arg1);
@@ -25,7 +26,9 @@ pub fn remove_from_group_command() -> Command {
     command
 }
 
-pub struct RemoveFromGroupCommandHandler;
+pub struct RemoveFromGroupCommandHandler {
+    plugin_data: Arc<RwLock<PluginData>>,
+}
 
 impl CommandHandler for RemoveFromGroupCommandHandler {
     fn handle(
@@ -39,13 +42,12 @@ impl CommandHandler for RemoveFromGroupCommandHandler {
 
         match (players_value, group_value) {
             (Arg::Players(players), Arg::Simple(group_str)) => {
-                let mut plugin_data = PluginData::new();
-                plugin_data.read_and_update();
+                let mut plugin_data = self.plugin_data.write().unwrap();
 
-                if let Some(group) = plugin_data.groups.get(&group_str) {
+                if let Some(group) = plugin_data.groups.get(&group_str).cloned() {
                     for player in players {
                         if let Some(player_data) = plugin_data.players.get_mut(&player.get_id()) {
-                            player_data.remove_from_group(group);
+                            player_data.remove_from_group(&group);
                             sender.send_message(TextComponent::text(&format!(
                                 "Successfully removed {} from group \"{}\".",
                                 player.get_name(),

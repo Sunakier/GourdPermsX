@@ -1,4 +1,7 @@
-use std::collections::HashMap;
+use std::{
+    collections::HashMap,
+    sync::{Arc, RwLock},
+};
 
 use pumpkin_plugin_api::{
     command::{Command, CommandError, CommandNode, CommandSender, ConsumedArgs},
@@ -10,19 +13,18 @@ use pumpkin_plugin_api::{
 
 use crate::data::{Group, PluginData};
 
-pub fn create_group_command() -> Command {
+pub fn create_group_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = ["create_group".to_string()];
     let description = "Creates a group with a specified name and weight (priority).";
 
-    let command = Command::new(&aliases, description);
+    let command =
+        Command::new(&aliases, description).execute(CreateGroupCommandHandler { plugin_data });
 
-    let arg1 = CommandNode::argument("group_name", &ArgumentType::String(StringType::SingleWord))
-        .execute(CreateGroupCommandHandler);
+    let arg1 = CommandNode::argument("group_name", &ArgumentType::String(StringType::SingleWord));
     let arg2 = CommandNode::argument(
         "weight",
         &ArgumentType::Integer((Some(0), Some(u16::MAX as i32))),
-    )
-    .execute(CreateGroupCommandHandler);
+    );
 
     arg1.then(arg2);
     command.then(arg1);
@@ -30,7 +32,9 @@ pub fn create_group_command() -> Command {
     command
 }
 
-pub struct CreateGroupCommandHandler;
+pub struct CreateGroupCommandHandler {
+    plugin_data: Arc<RwLock<PluginData>>,
+}
 
 impl CommandHandler for CreateGroupCommandHandler {
     fn handle(
@@ -47,8 +51,7 @@ impl CommandHandler for CreateGroupCommandHandler {
                 if let Ok(weight) = maybe_weight
                     && let Number::Int32(weight) = weight
                 {
-                    let mut plugin_data = PluginData::new();
-                    plugin_data.read_and_update();
+                    let mut plugin_data = self.plugin_data.write().unwrap();
 
                     if !plugin_data.groups.contains_key(&group_name) {
                         sender.send_message(TextComponent::text(&format!(

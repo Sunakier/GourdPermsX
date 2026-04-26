@@ -53,7 +53,7 @@ impl Player {
         self.permissions.remove(node);
     }
 
-    pub fn has_permission_set(&self, node: &str) -> Option<bool> {
+    pub fn _has_permission_set(&self, node: &str) -> Option<bool> {
         self.permissions.get(node).copied()
     }
 }

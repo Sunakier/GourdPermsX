@@ -1,3 +1,5 @@
+use std::sync::{Arc, RwLock};
+
 use pumpkin_plugin_api::{
     command::{Command, CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
@@ -8,21 +10,19 @@ use pumpkin_plugin_api::{
 
 use crate::data::PluginData;
 
-pub fn set_group_permission_command() -> Command {
+pub fn set_group_permission_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = [
         "set_group_permission".to_string(),
         "set_group_perm".to_string(),
     ];
     let description = "Sets a permission node's value on a group.";
 
-    let command = Command::new(&aliases, description);
+    let command = Command::new(&aliases, description)
+        .execute(SetGroupPermissionCommandHandler { plugin_data });
 
-    let arg1 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
-        .execute(SetGroupPermissionCommandHandler);
-    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
-        .execute(SetGroupPermissionCommandHandler);
-    let arg3 = CommandNode::argument("value", &ArgumentType::Bool)
-        .execute(SetGroupPermissionCommandHandler);
+    let arg1 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord));
+    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable));
+    let arg3 = CommandNode::argument("value", &ArgumentType::Bool);
 
     arg2.then(arg3);
     arg1.then(arg2);
@@ -31,7 +31,9 @@ pub fn set_group_permission_command() -> Command {
     command
 }
 
-pub struct SetGroupPermissionCommandHandler;
+pub struct SetGroupPermissionCommandHandler {
+    plugin_data: Arc<RwLock<PluginData>>,
+}
 
 impl CommandHandler for SetGroupPermissionCommandHandler {
     fn handle(
@@ -46,10 +48,9 @@ impl CommandHandler for SetGroupPermissionCommandHandler {
 
         match (group, node, value) {
             (Arg::Simple(group_str), Arg::Simple(node), Arg::Bool(value)) => {
-                let mut plugin_data = PluginData::new();
-                plugin_data.read_and_update();
+                let mut plugin_data = self.plugin_data.write().unwrap();
 
-                if let Some(group) = plugin_data.groups.get_mut(&group_str) {
+                if let Some(mut group) = plugin_data.groups.get_mut(&group_str).cloned() {
                     group.set_permission(&node, value);
                     sender.send_message(TextComponent::text(&format!(
                         "Set permission \"{}\" on group \"{}\" to {}.",

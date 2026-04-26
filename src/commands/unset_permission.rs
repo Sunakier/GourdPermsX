@@ -1,3 +1,5 @@
+use std::sync::{Arc, RwLock};
+
 use pumpkin_plugin_api::{
     command::{Command, CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
@@ -8,16 +10,15 @@ use pumpkin_plugin_api::{
 
 use crate::data::PluginData;
 
-pub fn unset_permission_command() -> Command {
+pub fn unset_permission_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = ["unset_permission".to_string(), "unset_perm".to_string()];
     let description = "Removes a set permission node from a player.";
 
-    let command = Command::new(&aliases, description);
+    let command =
+        Command::new(&aliases, description).execute(UnsetPermissionCommandHandler { plugin_data });
 
-    let arg1 = CommandNode::argument("players", &ArgumentType::Players)
-        .execute(UnsetPermissionCommandHandler);
-    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
-        .execute(UnsetPermissionCommandHandler);
+    let arg1 = CommandNode::argument("players", &ArgumentType::Players);
+    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable));
 
     arg1.then(arg2);
     command.then(arg1);
@@ -25,7 +26,9 @@ pub fn unset_permission_command() -> Command {
     command
 }
 
-pub struct UnsetPermissionCommandHandler;
+pub struct UnsetPermissionCommandHandler {
+    plugin_data: Arc<RwLock<PluginData>>,
+}
 
 impl CommandHandler for UnsetPermissionCommandHandler {
     fn handle(
@@ -39,8 +42,7 @@ impl CommandHandler for UnsetPermissionCommandHandler {
 
         match (players, node) {
             (Arg::Players(players), Arg::Simple(node)) => {
-                let mut plugin_data = PluginData::new();
-                plugin_data.read_and_update();
+                let mut plugin_data = self.plugin_data.write().unwrap();
 
                 for player in players {
                     if let Some(player_data) = plugin_data.players.get_mut(&player.get_id()) {
