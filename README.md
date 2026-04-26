@@ -1,6 +1,8 @@
 # Gourd Perms
 A permissions & ranks plugin for PumpkinMC.
 
+This plugin does not take over the vanilla permissions check system, but uses it.
+
 ## Commands
 `/gp` 
 * `user` {user}
