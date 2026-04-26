@@ -14,11 +14,10 @@ pub fn unset_permission_command(plugin_data: Arc<RwLock<PluginData>>) -> Command
     let aliases = ["unset_permission".to_string(), "unset_perm".to_string()];
     let description = "Removes a set permission node from a player.";
 
-    let command =
-        Command::new(&aliases, description).execute(UnsetPermissionCommandHandler { plugin_data });
-
+    let command = Command::new(&aliases, description);
     let arg1 = CommandNode::argument("players", &ArgumentType::Players);
-    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable));
+    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
+        .execute(UnsetPermissionCommandHandler { plugin_data });
 
     arg1.then(arg2);
     command.then(arg1);

@@ -14,10 +14,9 @@ pub fn list_permissions_command(plugin_data: Arc<RwLock<PluginData>>) -> Command
     let aliases = ["list_permissions".to_string(), "list_perms".to_string()];
     let description = "Lists the permission nodes a player has set on them.";
 
-    let command =
-        Command::new(&aliases, description).execute(ListPermissionsCommandHandler { plugin_data });
-
-    let arg1 = CommandNode::argument("player", &ArgumentType::Players);
+    let command = Command::new(&aliases, description);
+    let arg1 = CommandNode::argument("player", &ArgumentType::Players)
+        .execute(ListPermissionsCommandHandler { plugin_data });
 
     command.then(arg1);
 

@@ -17,10 +17,9 @@ pub fn list_group_permissions_command(plugin_data: Arc<RwLock<PluginData>>) -> C
     ];
     let description = "Lists the permission nodes a group has set on it.";
 
-    let command =
-        Command::new(&aliases, description).execute(ListPermissionsCommandHandler { plugin_data });
-
-    let arg1 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord));
+    let command = Command::new(&aliases, description);
+    let arg1 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
+        .execute(ListPermissionsCommandHandler { plugin_data });
 
     command.then(arg1);
 

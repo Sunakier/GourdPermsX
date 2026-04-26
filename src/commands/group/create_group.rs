@@ -17,14 +17,13 @@ pub fn create_group_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = ["create_group".to_string()];
     let description = "Creates a group with a specified name and weight (priority).";
 
-    let command =
-        Command::new(&aliases, description).execute(CreateGroupCommandHandler { plugin_data });
-
+    let command = Command::new(&aliases, description);
     let arg1 = CommandNode::argument("group_name", &ArgumentType::String(StringType::SingleWord));
     let arg2 = CommandNode::argument(
         "weight",
         &ArgumentType::Integer((Some(0), Some(u16::MAX as i32))),
-    );
+    )
+    .execute(CreateGroupCommandHandler { plugin_data });
 
     arg1.then(arg2);
     command.then(arg1);

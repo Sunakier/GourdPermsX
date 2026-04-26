@@ -14,11 +14,10 @@ pub fn add_to_group_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = ["add_to_group".to_string()];
     let description = "Adds a group to a player.";
 
-    let command =
-        Command::new(&aliases, description).execute(AddToGroupCommandHandler { plugin_data });
-
+    let command = Command::new(&aliases, description);
     let arg1 = CommandNode::argument("players", &ArgumentType::Players);
-    let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord));
+    let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
+        .execute(AddToGroupCommandHandler { plugin_data });
 
     arg1.then(arg2);
     command.then(arg1);

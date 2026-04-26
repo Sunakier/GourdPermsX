@@ -14,11 +14,10 @@ pub fn remove_from_group_command(plugin_data: Arc<RwLock<PluginData>>) -> Comman
     let aliases = ["remove_from_group".to_string()];
     let description = "Removes a group from a player.";
 
-    let command =
-        Command::new(&aliases, description).execute(RemoveFromGroupCommandHandler { plugin_data });
-
+    let command = Command::new(&aliases, description);
     let arg1 = CommandNode::argument("players", &ArgumentType::Players);
-    let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord));
+    let arg2 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
+        .execute(RemoveFromGroupCommandHandler { plugin_data });
 
     arg1.then(arg2);
     command.then(arg1);

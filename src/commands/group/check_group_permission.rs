@@ -17,11 +17,11 @@ pub fn check_group_permission_command(plugin_data: Arc<RwLock<PluginData>>) -> C
     ];
     let description = "Check the value of a group's permission node.";
 
-    let command = Command::new(&aliases, description)
-        .execute(CheckGroupPermissionCommandHandler { plugin_data });
+    let command = Command::new(&aliases, description);
 
     let arg1 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord));
-    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable));
+    let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
+        .execute(CheckGroupPermissionCommandHandler { plugin_data });
 
     arg1.then(arg2);
     command.then(arg1);

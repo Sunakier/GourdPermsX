@@ -14,10 +14,9 @@ pub fn delete_group_command(plugin_data: Arc<RwLock<PluginData>>) -> Command {
     let aliases = ["delete_group".to_string()];
     let description = "Deletes an existing group.";
 
-    let command =
-        Command::new(&aliases, description).execute(DeleteGroupCommandHandler { plugin_data });
-
-    let arg1 = CommandNode::argument("group_name", &ArgumentType::String(StringType::SingleWord));
+    let command = Command::new(&aliases, description);
+    let arg1 = CommandNode::argument("group_name", &ArgumentType::String(StringType::SingleWord))
+        .execute(DeleteGroupCommandHandler { plugin_data });
 
     command.then(arg1);
 

@@ -12,8 +12,7 @@ pub fn check_permission_command() -> Command {
 
     let command = Command::new(&aliases, description);
 
-    let arg1 = CommandNode::argument("players", &ArgumentType::Players)
-        .execute(CheckPermissionCommandHandler);
+    let arg1 = CommandNode::argument("players", &ArgumentType::Players);
     let arg2 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
         .execute(CheckPermissionCommandHandler);
 

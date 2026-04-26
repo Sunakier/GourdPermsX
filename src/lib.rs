@@ -72,7 +72,13 @@ impl Plugin for PermsPlugin {
             data.save();
         }
 
-        context.register_event_handler(PlayerJoinHandler, EventPriority::Normal, true)?;
+        context.register_event_handler(
+            PlayerJoinHandler {
+                plugin_data: Arc::clone(&self.data),
+            },
+            EventPriority::Normal,
+            true,
+        )?;
 
         context.register_permission(&Permission {
             node: "gourd_perms:set_permission".into(),
