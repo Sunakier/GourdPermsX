@@ -7,14 +7,22 @@ use pumpkin_plugin_api::{
     server::Server,
     text::TextComponent,
 };
+use pumpkin_text_parser::parse_message;
 
-use crate::data::PluginData;
+use crate::{config::PluginConfig, data::PluginData};
 
 // /gp user permission unset
-pub fn unset_cmd(plugin_data: Arc<RwLock<PluginData>>) -> CommandNode {
+pub fn unset_cmd(
+    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
+) -> CommandNode {
     let unset_cmd = CommandNode::literal("unset");
-    let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
-        .execute(UnsetPermissionCommandHandler { plugin_data });
+    let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable)).execute(
+        UnsetPermissionCommandHandler {
+            plugin_data,
+            plugin_config,
+        },
+    );
 
     unset_cmd.then(arg1);
 
@@ -23,6 +31,7 @@ pub fn unset_cmd(plugin_data: Arc<RwLock<PluginData>>) -> CommandNode {
 
 pub struct UnsetPermissionCommandHandler {
     plugin_data: Arc<RwLock<PluginData>>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
 }
 
 impl CommandHandler for UnsetPermissionCommandHandler {
@@ -38,13 +47,17 @@ impl CommandHandler for UnsetPermissionCommandHandler {
         match (players, node) {
             (Arg::Players(players), Arg::Simple(node)) => {
                 let mut plugin_data = self.plugin_data.write().unwrap();
+                let plugin_config = self.plugin_config.read().unwrap();
+                let brand = plugin_config.color.brand.clone();
+                let primary = plugin_config.color.primary.clone();
+                let secondary = plugin_config.color.secondary.clone();
 
                 for player in players {
                     if let Some(player_data) = plugin_data.players.get_mut(&player.get_id()) {
                         player.unset_permission(&node);
                         player_data.unset_permission(&node);
-                        sender.send_message(TextComponent::text(&format!(
-                            "Unset permission \"{}\" on player \"{}\".",
+                        sender.send_message(parse_message(&format!(
+                            "&f[&{brand}GourdPerms&f]&{primary} Unset permission &{secondary}{}&{primary} on player &{secondary}{}&{primary}.",
                             node,
                             player.get_name(),
                         )));

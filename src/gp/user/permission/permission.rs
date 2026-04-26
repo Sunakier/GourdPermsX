@@ -18,9 +18,15 @@ pub fn permission_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));
-    permission_cmd.then(unset::unset_cmd(Arc::clone(&plugin_data)));
-    permission_cmd.then(list::list_cmd(Arc::clone(&plugin_data)));
-    permission_cmd.then(check::check_cmd());
+    permission_cmd.then(unset::unset_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    permission_cmd.then(list::list_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    permission_cmd.then(check::check_cmd(Arc::clone(&plugin_config)));
 
     permission_cmd
 }

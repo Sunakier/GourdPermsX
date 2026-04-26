@@ -1,3 +1,5 @@
+use std::sync::{Arc, RwLock};
+
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
@@ -5,20 +7,25 @@ use pumpkin_plugin_api::{
     server::Server,
     text::TextComponent,
 };
+use pumpkin_text_parser::parse_message;
+
+use crate::config::PluginConfig;
 
 // /gp user permission check
-pub fn check_cmd() -> CommandNode {
+pub fn check_cmd(plugin_config: Arc<RwLock<PluginConfig>>) -> CommandNode {
     let check_cmd = CommandNode::literal("check");
 
     let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
-        .execute(CheckPermissionCommandHandler);
+        .execute(CheckPermissionCommandHandler { plugin_config });
 
     check_cmd.then(arg1);
 
     check_cmd
 }
 
-pub struct CheckPermissionCommandHandler;
+pub struct CheckPermissionCommandHandler {
+    plugin_config: Arc<RwLock<PluginConfig>>,
+}
 
 impl CommandHandler for CheckPermissionCommandHandler {
     fn handle(
@@ -32,15 +39,20 @@ impl CommandHandler for CheckPermissionCommandHandler {
 
         match (players, node) {
             (Arg::Players(players), Arg::Simple(node)) => {
+                let plugin_config = self.plugin_config.read().unwrap();
+                let brand = plugin_config.color.brand.clone();
+                let primary = plugin_config.color.primary.clone();
+                let secondary = plugin_config.color.secondary.clone();
+
                 for player in players {
                     let result = match player.has_permission_set(&node) {
-                        Some(true) => "set to true",
-                        Some(false) => "set to false",
-                        None => "not set",
+                        Some(true) => "set to &atrue",
+                        Some(false) => "set to &cfalse",
+                        None => "&7not set",
                     };
 
-                    sender.send_message(TextComponent::text(&format!(
-                        "Permission \"{}\" on player \"{}\" is {}.",
+                    sender.send_message(parse_message(&format!(
+                        "&f[&{brand}GourdPerms&f]&{primary} Permission &{secondary}{}&{primary} on player &{secondary}{}&{primary} is {}&{primary}.",
                         node,
                         player.get_name(),
                         result
