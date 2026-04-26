@@ -21,7 +21,10 @@ pub fn user_command(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));
-    players_arg.then(group::group_cmd(Arc::clone(&plugin_data)));
+    players_arg.then(group::group_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
 
     user_node.then(players_arg);
 

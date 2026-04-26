@@ -7,14 +7,21 @@ use pumpkin_plugin_api::{
     server::Server,
     text::TextComponent,
 };
+use pumpkin_text_parser::parse_message;
 
-use crate::data::PluginData;
+use crate::{config::PluginConfig, data::PluginData};
 
 // /gp user group add
-pub fn add_cmd(plugin_data: Arc<RwLock<PluginData>>) -> CommandNode {
+pub fn add_cmd(
+    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
+) -> CommandNode {
     let add_cmd = CommandNode::literal("add");
     let arg1 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
-        .execute(AddToGroupCommandHandler { plugin_data });
+        .execute(AddToGroupCommandHandler {
+            plugin_data,
+            plugin_config,
+        });
 
     add_cmd.then(arg1);
 
@@ -23,6 +30,7 @@ pub fn add_cmd(plugin_data: Arc<RwLock<PluginData>>) -> CommandNode {
 
 pub struct AddToGroupCommandHandler {
     plugin_data: Arc<RwLock<PluginData>>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
 }
 
 impl CommandHandler for AddToGroupCommandHandler {
@@ -38,13 +46,17 @@ impl CommandHandler for AddToGroupCommandHandler {
         match (players_value, group_value) {
             (Arg::Players(players), Arg::Simple(group_str)) => {
                 let mut plugin_data = self.plugin_data.write().unwrap();
+                let plugin_config = self.plugin_config.read().unwrap();
+                let brand = plugin_config.color.brand.clone();
+                let primary = plugin_config.color.primary.clone();
+                let secondary = plugin_config.color.secondary.clone();
 
                 if let Some(group) = plugin_data.groups.get(&group_str).cloned() {
                     for player in players.iter() {
                         if let Some(player_data) = plugin_data.players.get_mut(&player.get_id()) {
                             player_data.add_to_group(group.clone());
-                            sender.send_message(TextComponent::text(&format!(
-                                "Successfully added {} to group \"{}\".",
+                            sender.send_message(parse_message(&format!(
+                                "&f[&{brand}GourdPerms&f]&{primary} Successfully added &{secondary}{}&{primary} to group &{secondary}{}&{primary}.",
                                 &player.get_name(),
                                 group_str
                             )));
