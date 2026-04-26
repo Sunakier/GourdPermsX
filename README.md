@@ -30,5 +30,5 @@ This plugin does not take over the vanilla permissions check system, but uses it
 Configuration is done through the `config.json` file in the `plugins/gourd_perms` directory. A server restart is required for configuration changes to take place.
 
 ## Todo
-- [ ] Pretty, colored messages
+- [x] Pretty, colored messages
 - [ ] Store data in a DB rather than `data.json`
