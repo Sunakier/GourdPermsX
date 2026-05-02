@@ -36,7 +36,8 @@ impl Plugin for PermsPlugin {
             version: env!("CARGO_PKG_VERSION").into(),
             authors: vec!["stormyyy".into()],
             description: "A permissions & ranks plugin for PumpkinMC.".into(),
-            dependencies: Vec::new(),
+            dependencies: vec![],
+            permissions: vec!["fs.read.data".to_string(), "fs.write.data".to_string()],
         }
     }
 
