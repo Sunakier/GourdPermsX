@@ -133,7 +133,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "gourd-perms"
+name = "gourd_perms"
 version = "1.0.1"
 dependencies = [
  "pumpkin-plugin-api",
