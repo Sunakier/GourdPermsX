@@ -1,3 +1,4 @@
+#![allow(non_snake_case)]
 use std::sync::{Arc, RwLock};
 
 use pumpkin_plugin_api::{

@@ -3,6 +3,19 @@
 version = 4
 
 [[package]]
+name = "GourdPerms"
+version = "1.0.2"
+dependencies = [
+ "pumpkin-plugin-api",
+ "pumpkin-text-parser",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "anyhow"
 version = "1.0.102"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -130,19 +143,6 @@ dependencies = [
  "futures-task",
  "pin-project-lite",
  "slab",
-]
-
-[[package]]
-name = "gourd_perms"
-version = "1.0.2"
-dependencies = [
- "pumpkin-plugin-api",
- "pumpkin-text-parser",
- "rusqlite",
- "serde",
- "serde_json",
- "tracing",
- "uuid",
 ]
 
 [[package]]
