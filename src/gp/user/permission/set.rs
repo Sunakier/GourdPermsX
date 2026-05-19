@@ -9,7 +9,7 @@ use pumpkin_plugin_api::{
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, utils::puuid_to_string};
 
 // /gp user permission set
 pub fn set_cmd(
@@ -56,7 +56,10 @@ impl CommandHandler for SetPermissionCommandHandler {
                 let secondary = plugin_config.color.secondary.clone();
 
                 for player in players {
-                    if let Some(player_data) = plugin_data.players.get_mut(&player.get_id()) {
+                    if let Some(player_data) = plugin_data
+                        .players
+                        .get_mut(&puuid_to_string(player.get_id()))
+                    {
                         player.set_permission(&node, value);
                         player_data.set_permission(&node, value);
 

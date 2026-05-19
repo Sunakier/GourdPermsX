@@ -9,7 +9,7 @@ use pumpkin_plugin_api::{
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, utils::puuid_to_string};
 
 // /gp user permission unset
 pub fn unset_cmd(
@@ -53,7 +53,10 @@ impl CommandHandler for UnsetPermissionCommandHandler {
                 let secondary = plugin_config.color.secondary.clone();
 
                 for player in players {
-                    if let Some(player_data) = plugin_data.players.get_mut(&player.get_id()) {
+                    if let Some(player_data) = plugin_data
+                        .players
+                        .get_mut(&puuid_to_string(player.get_id()))
+                    {
                         player.unset_permission(&node);
                         player_data.unset_permission(&node);
                         sender.send_message(parse_message(&format!(

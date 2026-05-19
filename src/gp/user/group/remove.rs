@@ -9,7 +9,7 @@ use pumpkin_plugin_api::{
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, utils::puuid_to_string};
 
 // /gp user group remove
 pub fn remove_cmd(
@@ -53,7 +53,10 @@ impl CommandHandler for RemoveFromGroupCommandHandler {
 
                 if let Some(group) = plugin_data.groups.get(&group_str).cloned() {
                     for player in players {
-                        if let Some(player_data) = plugin_data.players.get_mut(&player.get_id()) {
+                        if let Some(player_data) = plugin_data
+                            .players
+                            .get_mut(&puuid_to_string(player.get_id()))
+                        {
                             player_data.remove_from_group(&group);
                             sender.send_message(parse_message(&format!(
                                 "&f[&{brand}GourdPerms&f]&{primary} Successfully removed &{secondary}{}&{primary} from group &{secondary}{}&{primary}.",

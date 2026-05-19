@@ -9,7 +9,7 @@ use pumpkin_plugin_api::{
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, utils::puuid_to_string};
 
 // /gp group permission unset
 pub fn unset_cmd(
@@ -62,7 +62,8 @@ impl CommandHandler for UnsetGroupPermissionCommandHandler {
 
                     // update permission for all online players in group
                     for player in server.get_all_players() {
-                        if let Some(player_data) = plugin_data.players.get(&player.get_id())
+                        if let Some(player_data) =
+                            plugin_data.players.get(&puuid_to_string(player.get_id()))
                             && player_data.groups.contains_key(&group.name)
                         {
                             player.unset_permission(&node);

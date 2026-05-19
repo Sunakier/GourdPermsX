@@ -9,7 +9,7 @@ use pumpkin_plugin_api::{
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, utils::puuid_to_string};
 
 // /gp user group list
 pub fn list_cmd(
@@ -52,7 +52,10 @@ impl CommandHandler for PlayerGroupListCommandHandler {
                 let primary = plugin_config.color.primary.clone();
                 let secondary = plugin_config.color.secondary.clone();
 
-                if let Some(player_data) = plugin_data.players.get(&players[0].get_id()) {
+                if let Some(player_data) = plugin_data
+                    .players
+                    .get(&puuid_to_string(players[0].get_id()))
+                {
                     let message = parse_message(&format!(
                         "&f[&{brand}GourdPerms&f] &{secondary}{}'s&{primary} Groups:",
                         players[0].get_name()

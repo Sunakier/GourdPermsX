@@ -13,6 +13,7 @@ mod config;
 mod data;
 mod events;
 mod gp;
+mod utils;
 
 struct PermsPlugin {
     config: Arc<RwLock<PluginConfig>>,
