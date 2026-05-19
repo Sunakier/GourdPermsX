@@ -34,7 +34,7 @@ impl Plugin for PermsPlugin {
 
     fn metadata(&self) -> PluginMetadata {
         PluginMetadata {
-            name: "gourd_perms".into(),
+            name: "GourdPerms".into(),
             version: env!("CARGO_PKG_VERSION").into(),
             authors: vec!["stormyyy".into()],
             description: "A permissions & ranks plugin for PumpkinMC.".into(),
@@ -44,7 +44,7 @@ impl Plugin for PermsPlugin {
     }
 
     fn on_load(&mut self, context: Context) -> pumpkin_plugin_api::Result<()> {
-        info!("Gourd Perms for PumpkinMC loaded.");
+        info!("GourdPerms for PumpkinMC loaded.");
 
         {
             let mut config = self.config.write().unwrap();
@@ -65,7 +65,7 @@ impl Plugin for PermsPlugin {
         )?;
 
         context.register_permission(&Permission {
-            node: "gourd_perms:admin".into(),
+            node: "GourdPerms:admin".into(),
             description: "Access to /gp command.".into(),
             default: PermissionDefault::Op(PermissionLevel::Four),
             children: Vec::new(),
@@ -73,14 +73,14 @@ impl Plugin for PermsPlugin {
 
         context.register_command(
             gp::gp::gp_cmd(Arc::clone(&self.data), Arc::clone(&self.config)),
-            "gourd_perms:admin",
+            "GourdPerms:admin",
         );
 
         Ok(())
     }
 
     fn on_unload(&mut self, _context: Context) -> pumpkin_plugin_api::Result<()> {
-        info!("Gourd Perms for PumpkinMC unloaded. Goodbye!");
+        info!("GourdPerms for PumpkinMC unloaded. Goodbye!");
         Ok(())
     }
 }

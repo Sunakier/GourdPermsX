@@ -75,7 +75,7 @@ impl PluginData {
     }
 
     pub fn read(&self) -> Result<PluginData, String> {
-        match fs::read_to_string("plugins/gourd_perms/data.json") {
+        match fs::read_to_string("plugins/GourdPerms/data.json") {
             Ok(content) => match serde_json::from_str::<PluginData>(&content) {
                 Ok(new_data) => Ok(new_data),
                 Err(err) => Err(err.to_string()),
@@ -96,7 +96,7 @@ impl PluginData {
             .create(true)
             .write(true)
             .truncate(true)
-            .open("plugins/gourd_perms/data.json")
+            .open("plugins/GourdPerms/data.json")
         {
             Ok(mut data_file) => match serde_json::to_string_pretty(self) {
                 Ok(json_str) => {

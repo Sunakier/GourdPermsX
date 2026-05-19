@@ -28,7 +28,7 @@ impl PluginConfig {
     }
 
     pub fn read(&self) -> Result<PluginConfig, String> {
-        match fs::read_to_string("plugins/gourd_perms/config.json") {
+        match fs::read_to_string("plugins/GourdPerms/config.json") {
             Ok(content) => match serde_json::from_str::<PluginConfig>(&content) {
                 Ok(new_config) => Ok(new_config),
                 Err(err) => Err(err.to_string()),
@@ -49,7 +49,7 @@ impl PluginConfig {
             .create(true)
             .write(true)
             .truncate(true)
-            .open("plugins/gourd_perms/config.json")
+            .open("plugins/GourdPerms/config.json")
         {
             Ok(mut config_file) => match serde_json::to_string_pretty(self) {
                 Ok(json_str) => {
