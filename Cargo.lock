@@ -360,7 +360,7 @@ dependencies = [
 [[package]]
 name = "pumpkin-plugin-api"
 version = "0.1.0"
-source = "git+https://github.com/Pumpkin-MC/Pumpkin#6f2b137e7088b68a08095ff9b6ed100117e59556"
+source = "git+https://github.com/Pumpkin-MC/Pumpkin#fcaf852a05538a6a97a9b52e31d106323517b6ed"
 dependencies = [
  "postcard",
  "serde_json",
