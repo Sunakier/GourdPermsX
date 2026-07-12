@@ -9,10 +9,7 @@ use crate::{
 };
 
 // /gp
-pub fn gp_cmd(
-    plugin_data: Arc<RwLock<PluginData>>,
-    plugin_config: Arc<RwLock<PluginConfig>>,
-) -> Command {
+pub fn gp_cmd(plugin_data: Arc<PluginData>, plugin_config: Arc<RwLock<PluginConfig>>) -> Command {
     let aliases = ["gp".to_string(), "gourd_perms".to_string()];
     let description = "The main command of Gourd Perms.";
 

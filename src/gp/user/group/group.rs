@@ -10,7 +10,7 @@ use crate::{
 
 // /gp user group
 pub fn group_cmd(
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
     let group_cmd = CommandNode::literal("group");

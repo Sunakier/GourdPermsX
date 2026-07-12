@@ -10,7 +10,7 @@ use crate::{
 
 // /gp user
 pub fn user_command(
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
     let user_node = CommandNode::literal("user");

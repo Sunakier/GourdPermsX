@@ -19,7 +19,7 @@ use crate::{
 
 // /gp group create
 pub fn create_cmd(
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
     let create_cmd = CommandNode::literal("create");
@@ -40,7 +40,7 @@ pub fn create_cmd(
 }
 
 pub struct CreateGroupCommandHandler {
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 }
 
@@ -59,28 +59,27 @@ impl CommandHandler for CreateGroupCommandHandler {
                 if let Ok(weight) = maybe_weight
                     && let Number::Int32(weight) = weight
                 {
-                    let mut plugin_data = self.plugin_data.write().unwrap();
                     let plugin_config = self.plugin_config.read().unwrap();
                     let brand = plugin_config.color.brand.clone();
                     let primary = plugin_config.color.primary.clone();
                     let secondary = plugin_config.color.secondary.clone();
 
-                    if !plugin_data.groups.contains_key(&group_name) {
+                    if self.plugin_data.get_group(&group_name).is_none() {
                         sender.send_message(parse_message(&format!(
                             "&f[&{brand}GourdPerms&f]&{primary} Successfully created group &{secondary}{}&{primary} with a weight of &{secondary}{}&{primary}.",
                             group_name, weight
                         )));
 
-                        plugin_data.groups.insert(
-                            group_name.clone(),
-                            Group {
-                                name: group_name,
-                                permissions: HashMap::new(),
-                                weight: weight as u16,
-                            },
-                        );
-
-                        plugin_data.save();
+                        self.plugin_data
+                            .save_group(
+                                &group_name.clone(),
+                                &Group {
+                                    name: group_name,
+                                    permissions: HashMap::new(),
+                                    weight: weight as u16,
+                                },
+                            )
+                            .expect("failed to save group");
                     } else {
                         sender.send_message(TextComponent::text("Group already exists!"));
                     }

@@ -10,7 +10,7 @@ use crate::{
 
 // /gp user permission
 pub fn permission_cmd(
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
     let permission_cmd = CommandNode::literal("permission");

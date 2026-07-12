@@ -13,7 +13,7 @@ use crate::{config::PluginConfig, data::PluginData, utils::puuid_to_string};
 
 // /gp group permission unset
 pub fn unset_cmd(
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
     let unset_cmd = CommandNode::literal("unset");
@@ -31,7 +31,7 @@ pub fn unset_cmd(
 }
 
 pub struct UnsetGroupPermissionCommandHandler {
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 }
 
@@ -47,13 +47,12 @@ impl CommandHandler for UnsetGroupPermissionCommandHandler {
 
         match (group, node) {
             (Arg::Simple(group_str), Arg::Simple(node)) => {
-                let mut plugin_data = self.plugin_data.write().unwrap();
                 let plugin_config = self.plugin_config.read().unwrap();
                 let brand = plugin_config.color.brand.clone();
                 let primary = plugin_config.color.primary.clone();
                 let secondary = plugin_config.color.secondary.clone();
 
-                if let Some(mut group) = plugin_data.groups.get_mut(&group_str).cloned() {
+                if let Some(mut group) = self.plugin_data.get_group(&group_str) {
                     group.unset_permission(&node);
                     sender.send_message(parse_message(&format!(
                         "&f[&{brand}GourdPerms&f]&{primary} Unset permission &{secondary}{}&{primary} on group &{secondary}{}&{primary}.",
@@ -62,15 +61,18 @@ impl CommandHandler for UnsetGroupPermissionCommandHandler {
 
                     // update permission for all online players in group
                     for player in server.get_all_players() {
-                        if let Some(player_data) =
-                            plugin_data.players.get(&puuid_to_string(player.get_id()))
-                            && player_data.groups.contains_key(&group.name)
+                        if let Some(player_data) = self
+                            .plugin_data
+                            .get_player(&puuid_to_string(player.get_id()))
+                            && player_data.groups.contains(&group.name)
                         {
                             player.unset_permission(&node);
                         }
                     }
 
-                    plugin_data.save();
+                    self.plugin_data
+                        .save_group(&group_str, &group)
+                        .expect("failed to save group");
 
                     return Ok(1);
                 }

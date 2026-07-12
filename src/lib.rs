@@ -18,17 +18,14 @@ mod utils;
 
 struct PermsPlugin {
     config: Arc<RwLock<PluginConfig>>,
-    data: Arc<RwLock<PluginData>>,
 }
 
 impl Plugin for PermsPlugin {
     fn new() -> Self {
         let plugin_config = PluginConfig::new();
-        let plugin_data = PluginData::new();
 
         PermsPlugin {
             config: Arc::new(RwLock::new(plugin_config)),
-            data: Arc::new(RwLock::new(plugin_data)),
         }
     }
 
@@ -50,15 +47,13 @@ impl Plugin for PermsPlugin {
             let mut config = self.config.write().unwrap();
             config.read_and_update();
             config.save();
-
-            let mut data = self.data.write().unwrap();
-            data.read_and_update();
-            data.save();
         }
+
+        let data = Arc::new(PluginData::new(&context));
 
         context.register_event_handler(
             PlayerJoinHandler {
-                plugin_data: Arc::clone(&self.data),
+                plugin_data: Arc::clone(&data),
             },
             EventPriority::Normal,
             true,
@@ -72,7 +67,7 @@ impl Plugin for PermsPlugin {
         })?;
 
         context.register_command(
-            gp::gp::gp_cmd(Arc::clone(&self.data), Arc::clone(&self.config)),
+            gp::gp::gp_cmd(Arc::clone(&data), Arc::clone(&self.config)),
             "GourdPerms:admin",
         );
 

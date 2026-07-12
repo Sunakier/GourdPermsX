@@ -13,7 +13,7 @@ use crate::{config::PluginConfig, data::PluginData, utils::puuid_to_string};
 
 // /gp user group list
 pub fn list_cmd(
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
     let list_cmd = CommandNode::literal("list").execute(PlayerGroupListCommandHandler {
@@ -25,7 +25,7 @@ pub fn list_cmd(
 }
 
 pub struct PlayerGroupListCommandHandler {
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 }
 
@@ -46,22 +46,25 @@ impl CommandHandler for PlayerGroupListCommandHandler {
                     )));
                 }
 
-                let plugin_data = self.plugin_data.read().unwrap();
                 let plugin_config = self.plugin_config.read().unwrap();
                 let brand = plugin_config.color.brand.clone();
                 let primary = plugin_config.color.primary.clone();
                 let secondary = plugin_config.color.secondary.clone();
 
-                if let Some(player_data) = plugin_data
-                    .players
-                    .get(&puuid_to_string(players[0].get_id()))
+                if let Some(player_data) = self
+                    .plugin_data
+                    .get_player(&puuid_to_string(players[0].get_id()))
                 {
                     let message = parse_message(&format!(
                         "&f[&{brand}GourdPerms&f] &{secondary}{}'s&{primary} Groups:",
                         players[0].get_name()
                     ));
 
-                    for (_, group) in player_data.groups.iter() {
+                    for group in player_data.groups.iter().map(|v| {
+                        self.plugin_data
+                            .get_group(v)
+                            .expect(&format!("could not find group with name {v}"))
+                    }) {
                         message.add_child(parse_message(&format!(
                             "\n&{primary} • &{secondary}{}",
                             group.name
