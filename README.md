@@ -30,7 +30,7 @@ There was NO AI used in the development of this plugin, although it WAS in [this
 			* `check` {node} - checks what a group's permission node is set to.
 
 ## Configuration
-Configuration is done through the `config.json` file in the `plugins/gourd_perms` directory. A server restart is required for configuration changes to take place.
+Configuration is done through the `config.toml` file in the `plugins/gourd_perms` directory. A server restart is required for configuration changes to take place.
 
 ## Todo
 - [x] Pretty, colored messages
