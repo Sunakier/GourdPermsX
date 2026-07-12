@@ -13,7 +13,7 @@ use crate::{config::PluginConfig, data::PluginData, utils::puuid_to_string};
 
 // /gp user permission unset
 pub fn unset_cmd(
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
     let unset_cmd = CommandNode::literal("unset");
@@ -30,7 +30,7 @@ pub fn unset_cmd(
 }
 
 pub struct UnsetPermissionCommandHandler {
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 }
 
@@ -46,17 +46,14 @@ impl CommandHandler for UnsetPermissionCommandHandler {
 
         match (players, node) {
             (Arg::Players(players), Arg::Simple(node)) => {
-                let mut plugin_data = self.plugin_data.write().unwrap();
                 let plugin_config = self.plugin_config.read().unwrap();
                 let brand = plugin_config.color.brand.clone();
                 let primary = plugin_config.color.primary.clone();
                 let secondary = plugin_config.color.secondary.clone();
 
                 for player in players {
-                    if let Some(player_data) = plugin_data
-                        .players
-                        .get_mut(&puuid_to_string(player.get_id()))
-                    {
+                    let uid = puuid_to_string(player.get_id());
+                    if let Some(mut player_data) = self.plugin_data.get_player(&uid) {
                         player.unset_permission(&node);
                         player_data.unset_permission(&node);
                         sender.send_message(parse_message(&format!(
@@ -65,7 +62,9 @@ impl CommandHandler for UnsetPermissionCommandHandler {
                             player.get_name(),
                         )));
 
-                        plugin_data.save();
+                        self.plugin_data
+                            .save_player(&uid, &player_data)
+                            .expect("failed to save player data");
                     } else {
                         return Err(CommandError::CommandFailed(TextComponent::text(
                             "Failed to unset permission.",

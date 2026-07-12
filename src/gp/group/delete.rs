@@ -13,7 +13,7 @@ use crate::{config::PluginConfig, data::PluginData};
 
 // /gp group delete
 pub fn delete_cmd(
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
     let delete_cmd = CommandNode::literal("delete");
@@ -29,7 +29,7 @@ pub fn delete_cmd(
 }
 
 pub struct DeleteGroupCommandHandler {
-    plugin_data: Arc<RwLock<PluginData>>,
+    plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 }
 
@@ -44,20 +44,32 @@ impl CommandHandler for DeleteGroupCommandHandler {
 
         match group_name_value {
             Arg::Simple(group_name) => {
-                let mut plugin_data = self.plugin_data.write().unwrap();
                 let plugin_config = self.plugin_config.read().unwrap();
                 let brand = plugin_config.color.brand.clone();
                 let primary = plugin_config.color.primary.clone();
                 let secondary = plugin_config.color.secondary.clone();
 
-                if plugin_data.groups.contains_key(&group_name) {
+                if self
+                    .plugin_data
+                    .remove_group(&group_name)
+                    .expect("failed to remove group")
+                {
+                    for (uid, mut player) in self
+                        .plugin_data
+                        .get_all_players()
+                        .expect("failed to get players")
+                    {
+                        if player.groups.remove(&group_name) {
+                            self.plugin_data
+                                .save_player(&uid, &player)
+                                .expect("failed to save player data");
+                        }
+                    }
+
                     sender.send_message(parse_message(&format!(
                         "&f[&{brand}GourdPerms&f]&{primary} Successfully deleted group &{secondary}{}&{primary}.",
                         group_name
                     )));
-
-                    plugin_data.groups.remove(&group_name);
-                    plugin_data.save();
                 } else {
                     sender.send_message(TextComponent::text("Group doesn't exist!"));
                 }
