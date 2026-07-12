@@ -35,7 +35,7 @@ impl EventHandler<PlayerJoinEvent> for PlayerJoinHandler {
             .map(|v| {
                 self.plugin_data
                     .get_group(&v)
-                    .expect(&format!("could not find group with name {v}"))
+                    .expect("could not find group")
             })
             .collect::<Vec<Group>>();
         player_groups.sort_by_key(|a| a.weight);

@@ -16,12 +16,10 @@ pub fn list_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let list_cmd = CommandNode::literal("list").execute(ListPermissionsCommandHandler {
+    CommandNode::literal("list").execute(ListPermissionsCommandHandler {
         plugin_data,
         plugin_config,
-    });
-
-    list_cmd
+    })
 }
 
 pub struct ListPermissionsCommandHandler {

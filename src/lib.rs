@@ -67,7 +67,7 @@ impl Plugin for PermsPlugin {
         })?;
 
         context.register_command(
-            gp::gp::gp_cmd(Arc::clone(&data), Arc::clone(&self.config)),
+            gp::gp_cmd(Arc::clone(&data), Arc::clone(&self.config)),
             "GourdPerms:admin",
         );
 

@@ -16,12 +16,10 @@ pub fn list_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let list_cmd = CommandNode::literal("list").execute(PlayerGroupListCommandHandler {
+    CommandNode::literal("list").execute(PlayerGroupListCommandHandler {
         plugin_data,
         plugin_config,
-    });
-
-    list_cmd
+    })
 }
 
 pub struct PlayerGroupListCommandHandler {
@@ -60,11 +58,11 @@ impl CommandHandler for PlayerGroupListCommandHandler {
                         players[0].get_name()
                     ));
 
-                    for group in player_data.groups.iter().map(|v| {
-                        self.plugin_data
-                            .get_group(v)
-                            .expect(&format!("could not find group with name {v}"))
-                    }) {
+                    for group in player_data
+                        .groups
+                        .iter()
+                        .map(|v| self.plugin_data.get_group(v).expect("could not find group"))
+                    {
                         message.add_child(parse_message(&format!(
                             "\n&{primary} • &{secondary}{}",
                             group.name
