@@ -11,7 +11,6 @@ bincode = { version = "2.0.1", features = ["serde"] }
 pumpkin-plugin-api = { version = "0.1.0", git = "https://github.com/Pumpkin-MC/Pumpkin", package = "pumpkin-plugin-api" }
 pumpkin-text-parser = { git = "https://codeberg.org/stormyyy/pumpkin-text-parser" }
 redb = { version = "4.1.0", features = ["uuid"] }
-redb-derive = "0.1.0"
 serde = "1.0.228"
 serde_json = "1.0.149"
 tracing = "0.1"

@@ -10,7 +10,6 @@ dependencies = [
  "pumpkin-plugin-api",
  "pumpkin-text-parser",
  "redb",
- "redb-derive",
  "serde",
  "serde_json",
  "tracing",
@@ -325,17 +324,6 @@ checksum = "8e925444704b5f17d32bf42f5b6e2df050bceebc3dcd6e71cc73dafe8092e839"
 dependencies = [
  "libc",
  "uuid",
-]
-
-[[package]]
-name = "redb-derive"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "37e3e4a65184277f3fbc05f879a1729b2928845ff7b188739e14457b8e50ae89"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn",
 ]
 
 [[package]]
