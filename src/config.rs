@@ -28,8 +28,8 @@ impl PluginConfig {
     }
 
     pub fn read(&self) -> Result<PluginConfig, String> {
-        match fs::read_to_string("plugins/GourdPerms/config.json") {
-            Ok(content) => match serde_json::from_str::<PluginConfig>(&content) {
+        match fs::read_to_string("plugins/GourdPerms/config.toml") {
+            Ok(content) => match toml::from_str::<PluginConfig>(&content) {
                 Ok(new_config) => Ok(new_config),
                 Err(err) => Err(err.to_string()),
             },
@@ -44,16 +44,16 @@ impl PluginConfig {
         }
     }
 
-    pub fn save(&self) {
+    pub fn write(&self) {
         match OpenOptions::new()
             .create(true)
             .write(true)
             .truncate(true)
-            .open("plugins/GourdPerms/config.json")
+            .open("plugins/GourdPerms/config.toml")
         {
-            Ok(mut config_file) => match serde_json::to_string_pretty(self) {
-                Ok(json_str) => {
-                    if let Err(err) = config_file.write_all(json_str.as_bytes()) {
+            Ok(mut config_file) => match toml::to_string_pretty(self) {
+                Ok(toml_str) => {
+                    if let Err(err) = config_file.write_all(toml_str.as_bytes()) {
                         error!("{}", err.to_string());
                     }
                 }

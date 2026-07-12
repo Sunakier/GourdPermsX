@@ -12,7 +12,7 @@ pumpkin-plugin-api = { version = "0.1.0", git = "https://github.com/Pumpkin-MC/P
 pumpkin-text-parser = { git = "https://codeberg.org/stormyyy/pumpkin-text-parser" }
 redb = { version = "4.1.0", features = ["uuid"] }
 serde = "1.0.228"
-serde_json = "1.0.149"
+toml = "1.1.2"
 tracing = "0.1"
 uuid = "1.23.1"
 

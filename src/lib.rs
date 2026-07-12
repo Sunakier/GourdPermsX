@@ -46,7 +46,7 @@ impl Plugin for PermsPlugin {
         {
             let mut config = self.config.write().unwrap();
             config.read_and_update();
-            config.save();
+            config.write();
         }
 
         let data = Arc::new(PluginData::new(&context));
