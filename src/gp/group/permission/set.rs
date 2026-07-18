@@ -4,12 +4,16 @@ use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
     commands::CommandHandler,
-    server::Server,
+    server::{Player, Server},
     text::TextComponent,
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{config::PluginConfig, data::PluginData, utils::puuid_to_string};
+use crate::{
+    config::PluginConfig,
+    data::PluginData,
+    utils::{puuid_to_string, update_player_permissions},
+};
 
 // /gp group permission set
 pub fn set_cmd(
@@ -69,15 +73,10 @@ impl CommandHandler for SetGroupPermissionCommandHandler {
                     )));
 
                     // update permission for all online players in group
-                    for player in server.get_all_players() {
-                        if let Some(player_data) = self
-                            .plugin_data
-                            .get_player(&puuid_to_string(player.get_id()))
-                            && player_data.groups.contains(&group.name)
-                        {
-                            player.set_permission(&node, value);
-                        }
-                    }
+                    update_player_permissions(
+                        Arc::clone(&self.plugin_data),
+                        server.get_all_players().iter().collect::<Vec<&Player>>(),
+                    );
 
                     self.plugin_data
                         .save_group(&group_str, &group)

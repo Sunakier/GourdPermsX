@@ -2,6 +2,7 @@ pub mod create;
 pub mod delete;
 pub mod list;
 pub mod permission;
+pub mod weight;
 
 use std::sync::{Arc, RwLock};
 
@@ -34,6 +35,10 @@ pub fn group_command(
     let group_name_arg =
         CommandNode::argument("group_name", &ArgumentType::String(StringType::SingleWord));
     group_name_arg.then(permission::permission_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    group_name_arg.then(weight::weight_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));

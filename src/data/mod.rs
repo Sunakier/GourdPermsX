@@ -36,6 +36,10 @@ impl Group {
     pub fn has_permission_set(&self, node: &str) -> Option<bool> {
         self.permissions.get(node).copied()
     }
+
+    pub fn set_weight(&mut self, weight: u16) {
+        self.weight = weight;
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
