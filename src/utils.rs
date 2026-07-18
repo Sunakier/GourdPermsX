@@ -40,6 +40,9 @@ pub fn update_player_permissions(plugin_data: Arc<PluginData>, players: Vec<&Pla
                 .collect::<Vec<_>>()
         );
 
+        // TODO: uncomment when player.clear_permissions() pull request is accepted
+        //player.clear_permissions();
+
         for group in player_groups {
             for (permission, value) in group.permissions.iter() {
                 info!(

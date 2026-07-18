@@ -72,15 +72,15 @@ impl CommandHandler for SetGroupPermissionCommandHandler {
                         node, group_str, value
                     )));
 
+                    self.plugin_data
+                        .save_group(&group_str, &group)
+                        .expect("failed to save group");
+
                     // update permission for all online players in group
                     update_player_permissions(
                         Arc::clone(&self.plugin_data),
                         server.get_all_players().iter().collect::<Vec<&Player>>(),
                     );
-
-                    self.plugin_data
-                        .save_group(&group_str, &group)
-                        .expect("failed to save group");
 
                     return Ok(1);
                 }

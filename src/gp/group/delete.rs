@@ -4,12 +4,12 @@ use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
     commands::CommandHandler,
-    server::Server,
+    server::{Player, Server},
     text::TextComponent,
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, utils::update_player_permissions};
 
 // /gp group delete
 pub fn delete_cmd(
@@ -37,7 +37,7 @@ impl CommandHandler for DeleteGroupCommandHandler {
     fn handle(
         &self,
         sender: CommandSender,
-        _server: Server,
+        server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let group_name_value = args.get_value("group_name");
@@ -73,6 +73,12 @@ impl CommandHandler for DeleteGroupCommandHandler {
                 } else {
                     sender.send_message(TextComponent::text("Group doesn't exist!"));
                 }
+
+                // update permission for all online players in group
+                update_player_permissions(
+                    Arc::clone(&self.plugin_data),
+                    server.get_all_players().iter().collect::<Vec<&Player>>(),
+                );
 
                 Ok(1)
             }

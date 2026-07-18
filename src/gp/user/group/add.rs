@@ -4,12 +4,16 @@ use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
     commands::CommandHandler,
-    server::Server,
+    server::{Player, Server},
     text::TextComponent,
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{config::PluginConfig, data::PluginData, utils::puuid_to_string};
+use crate::{
+    config::PluginConfig,
+    data::PluginData,
+    utils::{puuid_to_string, update_player_permissions},
+};
 
 // /gp user group add
 pub fn add_cmd(
@@ -37,7 +41,7 @@ impl CommandHandler for AddToGroupCommandHandler {
     fn handle(
         &self,
         sender: CommandSender,
-        _server: Server,
+        server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let players_value = args.get_value("players");
@@ -55,14 +59,21 @@ impl CommandHandler for AddToGroupCommandHandler {
                         let uid = puuid_to_string(player.get_id());
                         if let Some(mut player_data) = self.plugin_data.get_player(&uid) {
                             player_data.add_to_group(group.clone());
+
                             sender.send_message(parse_message(&format!(
                                 "&f[&{brand}GourdPerms&f]&{primary} Successfully added &{secondary}{}&{primary} to group &{secondary}{}&{primary}.",
                                 &player.get_name(),
                                 group_str
                             )));
+
                             self.plugin_data
                                 .save_player(&uid, &player_data)
                                 .expect("failed to save player data");
+
+                            update_player_permissions(
+                                Arc::clone(&self.plugin_data),
+                                server.get_all_players().iter().collect::<Vec<&Player>>(),
+                            );
                         }
                     }
 
