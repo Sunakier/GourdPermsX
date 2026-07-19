@@ -7,7 +7,7 @@ name = "GourdPerms"
 version = "1.1.0"
 dependencies = [
  "bincode",
- "pumpkin-plugin-api 0.1.0",
+ "pumpkin-plugin-api",
  "pumpkin-text-parser",
  "redb",
  "serde",
@@ -290,17 +290,6 @@ dependencies = [
 [[package]]
 name = "pumpkin-plugin-api"
 version = "0.1.0"
-dependencies = [
- "postcard",
- "serde_json",
- "tracing",
- "tracing-serde-structured",
- "wit-bindgen",
-]
-
-[[package]]
-name = "pumpkin-plugin-api"
-version = "0.1.0"
 source = "git+https://github.com/Pumpkin-MC/Pumpkin#712bb96d3e80d57e6503c04f9d1e8b850be78fdc"
 dependencies = [
  "postcard",
@@ -313,8 +302,9 @@ dependencies = [
 [[package]]
 name = "pumpkin-text-parser"
 version = "0.1.0"
+source = "git+https://codeberg.org/stormyyy/pumpkin-text-parser#70985e76154e30d30bcf118055775eca22d650a4"
 dependencies = [
- "pumpkin-plugin-api 0.1.0 (git+https://github.com/Pumpkin-MC/Pumpkin)",
+ "pumpkin-plugin-api",
 ]
 
 [[package]]
