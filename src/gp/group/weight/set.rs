@@ -23,7 +23,7 @@ pub fn set_cmd(
     let set_cmd = CommandNode::literal("set");
 
     let arg1 = CommandNode::argument("weight", &ArgumentType::Integer((Some(0), Some(65535))))
-        .execute(SetGroupPermissionCommandHandler {
+        .execute(SetGroupWeightCommandHandler {
             plugin_data,
             plugin_config,
         });
@@ -33,12 +33,12 @@ pub fn set_cmd(
     set_cmd
 }
 
-pub struct SetGroupPermissionCommandHandler {
+pub struct SetGroupWeightCommandHandler {
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 }
 
-impl CommandHandler for SetGroupPermissionCommandHandler {
+impl CommandHandler for SetGroupWeightCommandHandler {
     fn handle(
         &self,
         sender: CommandSender,

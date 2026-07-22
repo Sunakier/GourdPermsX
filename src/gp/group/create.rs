@@ -77,6 +77,7 @@ impl CommandHandler for CreateGroupCommandHandler {
                                     name: group_name,
                                     permissions: HashMap::new(),
                                     weight: weight as u16,
+                                    is_default: false,
                                 },
                             )
                             .expect("failed to save group");

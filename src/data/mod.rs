@@ -20,8 +20,10 @@ pub struct Group {
     pub permissions: HashMap<String, bool>,
     // priority over other groups (higher weight is more priority)
     pub weight: u16,
-    // whether the group was added to a player because it is default.
-    //added_as_default: bool,
+    // whether the group was added to a player because it was a default at the time.
+    //pub added_as_default: bool,
+    // whether the group is currently marked as a default group
+    pub is_default: bool,
 }
 
 impl Group {
@@ -39,6 +41,10 @@ impl Group {
 
     pub fn set_weight(&mut self, weight: u16) {
         self.weight = weight;
+    }
+
+    pub fn set_default(&mut self, default: bool) {
+        self.is_default = default;
     }
 }
 

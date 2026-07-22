@@ -1,0 +1,82 @@
+use std::sync::{Arc, RwLock};
+
+use pumpkin_plugin_api::{
+    command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
+    command_wit::{Arg, ArgumentType, Number, StringType},
+    commands::CommandHandler,
+    server::{Player, Server},
+    text::TextComponent,
+};
+use pumpkin_text_parser::parse_message;
+
+use crate::{
+    config::PluginConfig,
+    data::PluginData,
+    utils::{puuid_to_string, update_player_permissions},
+};
+
+// /gp group default set
+pub fn set_cmd(
+    plugin_data: Arc<PluginData>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
+) -> CommandNode {
+    let set_cmd = CommandNode::literal("set");
+
+    let arg1 = CommandNode::argument("default", &ArgumentType::Bool).execute(
+        SetGroupDefaultCommandHandler {
+            plugin_data,
+            plugin_config,
+        },
+    );
+
+    set_cmd.then(arg1);
+
+    set_cmd
+}
+
+pub struct SetGroupDefaultCommandHandler {
+    plugin_data: Arc<PluginData>,
+    plugin_config: Arc<RwLock<PluginConfig>>,
+}
+
+impl CommandHandler for SetGroupDefaultCommandHandler {
+    fn handle(
+        &self,
+        sender: CommandSender,
+        server: Server,
+        args: ConsumedArgs,
+    ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let group = args.get_value("group_name");
+        let default = args.get_value("default");
+
+        match (group, default) {
+            (Arg::Simple(group_str), Arg::Bool(default)) => {
+                let plugin_config = self.plugin_config.read().unwrap();
+                let brand = plugin_config.color.brand.clone();
+                let primary = plugin_config.color.primary.clone();
+                let secondary = plugin_config.color.secondary.clone();
+
+                if let Some(mut group) = self.plugin_data.get_group(&group_str) {
+                    group.set_default(default);
+                    self.plugin_data
+                        .save_group(&group_str, &group)
+                        .expect("failed to save group.");
+
+                    sender.send_message(parse_message(&format!(
+                        "&f[&{brand}GourdPerms&f]&{primary} Set default on group &{secondary}{}&{primary} to &a{}&{primary}.",
+                        group_str, default
+                    )));
+
+                    Ok(1)
+                } else {
+                    Err(CommandError::CommandFailed(TextComponent::text(
+                        "Failed to get weight. Make sure it is between 0-255.",
+                    )))
+                }
+            }
+            _ => Err(CommandError::CommandFailed(TextComponent::text(
+                "Invalid arguments.",
+            ))),
+        }
+    }
+}
