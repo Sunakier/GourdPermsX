@@ -35,5 +35,6 @@ Configuration is done through the `config.toml` file in the `plugins/gourd_perms
 ## Todo
 - [x] Pretty, colored messages
 - [x] Store data in a DB rather than `data.json`
-- [ ] Rank color, prefix, and suffix (optional through config)
+- [ ] Rank prefix and suffix (optional through config)
+- [ ] Finish implementing default groups
 - [ ] Specific permissions for each command
