@@ -28,6 +28,10 @@ There was NO AI used in the development of this plugin, although it WAS in [this
 			* `unset` {remove} - removes a set permission node from a group.
 			* `list` - lists all set permission nodes on a group.
 			* `check` {node} - checks what a group's permission node is set to.
+		* `weight`
+		  * `set` {weight} - sets a group's weight to anything from 0-65535.
+		* `default`
+		  * `set` {bool} - sets whether a group should be added by default to all players. (IMPLEMENTATION UNFINISHED)
 
 ## Configuration
 Configuration is done through the `config.toml` file in the `plugins/gourd_perms` directory. A server restart is required for configuration changes to take place.
