@@ -2,18 +2,14 @@ use std::sync::{Arc, RwLock};
 
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
-    command_wit::{Arg, ArgumentType, Number, StringType},
+    command_wit::{Arg, ArgumentType},
     commands::CommandHandler,
-    server::{Player, Server},
+    server::Server,
     text::TextComponent,
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{
-    config::PluginConfig,
-    data::PluginData,
-    utils::{puuid_to_string, update_player_permissions},
-};
+use crate::{config::PluginConfig, data::PluginData};
 
 // /gp group default set
 pub fn set_cmd(

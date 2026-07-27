@@ -9,11 +9,7 @@ use pumpkin_plugin_api::{
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{
-    config::PluginConfig,
-    data::PluginData,
-    utils::{puuid_to_string, update_player_permissions},
-};
+use crate::{config::PluginConfig, data::PluginData, utils::update_player_permissions};
 
 // /gp group permission set
 pub fn set_cmd(

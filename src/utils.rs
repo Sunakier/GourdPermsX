@@ -1,9 +1,6 @@
 use std::sync::Arc;
 
-use pumpkin_plugin_api::{
-    player::Uuid as PlayerUuid,
-    server::{Player, Server},
-};
+use pumpkin_plugin_api::{player::Uuid as PlayerUuid, server::Player};
 use tracing::info;
 use uuid::Uuid;
 
