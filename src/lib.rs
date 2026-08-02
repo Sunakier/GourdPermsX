@@ -22,7 +22,7 @@ struct PermsPlugin {
 
 impl Plugin for PermsPlugin {
     fn new() -> Self {
-        let plugin_config = PluginConfig::new();
+        let plugin_config = PluginConfig::new("plugins/GourdPerms/config.toml".to_string());
 
         PermsPlugin {
             config: Arc::new(RwLock::new(plugin_config)),
@@ -45,6 +45,8 @@ impl Plugin for PermsPlugin {
 
         {
             let mut config = self.config.write().unwrap();
+            config.config_path = format!("{}/config.toml", context.get_data_folder());
+            info!("Config Path: {}", config.config_path);
             config.read_and_update();
             config.write();
         }

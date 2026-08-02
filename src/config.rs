@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct PluginConfig {
+    #[serde(skip)]
+    pub config_path: String,
     pub color: ConfigColor,
 }
 
@@ -17,8 +19,9 @@ pub struct ConfigColor {
 }
 
 impl PluginConfig {
-    pub fn new() -> Self {
+    pub fn new(config_path: String) -> Self {
         Self {
+            config_path,
             color: ConfigColor {
                 brand: "#fc0a6f".to_string(),
                 primary: "#fcbde3".to_string(),
@@ -28,7 +31,7 @@ impl PluginConfig {
     }
 
     pub fn read(&self) -> Result<PluginConfig, String> {
-        match fs::read_to_string("plugins/GourdPerms/config.toml") {
+        match fs::read_to_string(&self.config_path) {
             Ok(content) => match toml::from_str::<PluginConfig>(&content) {
                 Ok(new_config) => Ok(new_config),
                 Err(err) => Err(err.to_string()),
@@ -49,7 +52,7 @@ impl PluginConfig {
             .create(true)
             .write(true)
             .truncate(true)
-            .open("plugins/GourdPerms/config.toml")
+            .open(&self.config_path)
         {
             Ok(mut config_file) => match toml::to_string_pretty(self) {
                 Ok(toml_str) => {
