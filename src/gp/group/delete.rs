@@ -16,14 +16,14 @@ pub fn delete_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let delete_cmd = CommandNode::literal("delete");
+    let mut delete_cmd = CommandNode::literal("delete");
     let arg1 = CommandNode::argument("group_name", &ArgumentType::String(StringType::SingleWord))
         .execute(DeleteGroupCommandHandler {
             plugin_data,
             plugin_config,
         });
 
-    delete_cmd.then(arg1);
+    delete_cmd = delete_cmd.then(arg1);
 
     delete_cmd
 }

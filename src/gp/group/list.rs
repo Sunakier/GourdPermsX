@@ -40,10 +40,10 @@ impl CommandHandler for ListGroupsCommandHandler {
         let mut groups = self.plugin_data.get_all_groups().unwrap_or_default();
         groups.sort_by_key(|a| a.weight);
 
-        let message = parse_message(&format!("&f[&{brand}GourdPerms&f]&{primary} All groups:"));
+        let mut message = parse_message(&format!("&f[&{brand}GourdPerms&f]&{primary} All groups:"));
 
         for group in groups {
-            message.add_child(parse_message(&format!(
+            message = message.add_child(parse_message(&format!(
                 "\n&{secondary}{}&{primary}: weight of &{secondary}{}",
                 group.name, group.weight
             )));

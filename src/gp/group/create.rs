@@ -22,8 +22,9 @@ pub fn create_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let create_cmd = CommandNode::literal("create");
-    let arg1 = CommandNode::argument("group_name", &ArgumentType::String(StringType::SingleWord));
+    let mut create_cmd = CommandNode::literal("create");
+    let mut arg1 =
+        CommandNode::argument("group_name", &ArgumentType::String(StringType::SingleWord));
     let arg2 = CommandNode::argument(
         "weight",
         &ArgumentType::Integer((Some(0), Some(u16::MAX as i32))),
@@ -33,8 +34,8 @@ pub fn create_cmd(
         plugin_config,
     });
 
-    arg1.then(arg2);
-    create_cmd.then(arg1);
+    arg1 = arg1.then(arg2);
+    create_cmd = create_cmd.then(arg1);
 
     create_cmd
 }

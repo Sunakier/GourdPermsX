@@ -13,12 +13,12 @@ use crate::config::PluginConfig;
 
 // /gp user permission check
 pub fn check_cmd(plugin_config: Arc<RwLock<PluginConfig>>) -> CommandNode {
-    let check_cmd = CommandNode::literal("check");
+    let mut check_cmd = CommandNode::literal("check");
 
     let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
         .execute(CheckPermissionCommandHandler { plugin_config });
 
-    check_cmd.then(arg1);
+    check_cmd = check_cmd.then(arg1);
 
     check_cmd
 }

@@ -11,9 +11,9 @@ pub fn weight_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let permission_cmd = CommandNode::literal("weight");
+    let mut permission_cmd = CommandNode::literal("weight");
 
-    permission_cmd.then(set::set_cmd(
+    permission_cmd = permission_cmd.then(set::set_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));

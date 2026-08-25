@@ -16,9 +16,9 @@ pub fn set_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let set_cmd = CommandNode::literal("set");
+    let mut set_cmd = CommandNode::literal("set");
 
-    let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable));
+    let mut arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable));
     let arg2 = CommandNode::argument("value", &ArgumentType::Bool).execute(
         SetGroupPermissionCommandHandler {
             plugin_data,
@@ -26,8 +26,8 @@ pub fn set_cmd(
         },
     );
 
-    arg1.then(arg2);
-    set_cmd.then(arg1);
+    arg1 = arg1.then(arg2);
+    set_cmd = set_cmd.then(arg1);
 
     set_cmd
 }

@@ -16,7 +16,7 @@ pub fn check_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let check_cmd = CommandNode::literal("check");
+    let mut check_cmd = CommandNode::literal("check");
 
     let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable)).execute(
         CheckGroupPermissionCommandHandler {
@@ -25,7 +25,7 @@ pub fn check_cmd(
         },
     );
 
-    check_cmd.then(arg1);
+    check_cmd = check_cmd.then(arg1);
 
     check_cmd
 }

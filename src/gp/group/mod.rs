@@ -18,33 +18,33 @@ pub fn group_command(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let group_node = CommandNode::literal("group");
-    group_node.then(create::create_cmd(
+    let mut group_node = CommandNode::literal("group");
+    group_node = group_node.then(create::create_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));
-    group_node.then(delete::delete_cmd(
+    group_node = group_node.then(delete::delete_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));
-    group_node.then(list::list_cmd(
+    group_node = group_node.then(list::list_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));
 
     // if no literals matched
-    let group_name_arg =
+    let mut group_name_arg =
         CommandNode::argument("group_name", &ArgumentType::String(StringType::SingleWord));
-    group_name_arg.then(permission::permission_cmd(
+    group_name_arg = group_name_arg.then(permission::permission_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));
-    group_name_arg.then(weight::weight_cmd(
+    group_name_arg = group_name_arg.then(weight::weight_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));
 
-    group_node.then(group_name_arg);
+    group_node = group_node.then(group_name_arg);
 
     group_node
 }

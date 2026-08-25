@@ -53,7 +53,7 @@ impl CommandHandler for PlayerGroupListCommandHandler {
                     .plugin_data
                     .get_player(&puuid_to_string(players[0].get_id()))
                 {
-                    let message = parse_message(&format!(
+                    let mut message = parse_message(&format!(
                         "&f[&{brand}GourdPerms&f] &{secondary}{}'s&{primary} Groups:",
                         players[0].get_name()
                     ));
@@ -63,7 +63,7 @@ impl CommandHandler for PlayerGroupListCommandHandler {
                         .iter()
                         .map(|v| self.plugin_data.get_group(v).expect("could not find group"))
                     {
-                        message.add_child(parse_message(&format!(
+                        message = message.add_child(parse_message(&format!(
                             "\n&{primary} • &{secondary}{}",
                             group.name
                         )));

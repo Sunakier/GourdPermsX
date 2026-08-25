@@ -16,7 +16,7 @@ pub fn unset_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let unset_cmd = CommandNode::literal("unset");
+    let mut unset_cmd = CommandNode::literal("unset");
 
     let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable)).execute(
         UnsetGroupPermissionCommandHandler {
@@ -25,7 +25,7 @@ pub fn unset_cmd(
         },
     );
 
-    unset_cmd.then(arg1);
+    unset_cmd = unset_cmd.then(arg1);
 
     unset_cmd
 }

@@ -16,12 +16,12 @@ pub fn gp_cmd(plugin_data: Arc<PluginData>, plugin_config: Arc<RwLock<PluginConf
     let aliases = ["gp".to_string(), "gourd_perms".to_string()];
     let description = "The main command of Gourd Perms.";
 
-    let command = Command::new(&aliases, description);
-    command.then(user_command(
+    let mut command = Command::new(&aliases, description);
+    command = command.then(user_command(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));
-    command.then(group_command(
+    command = command.then(group_command(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));

@@ -16,7 +16,7 @@ pub fn set_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let set_cmd = CommandNode::literal("set");
+    let mut set_cmd = CommandNode::literal("set");
 
     let arg1 = CommandNode::argument("default", &ArgumentType::Bool).execute(
         SetGroupDefaultCommandHandler {
@@ -25,7 +25,7 @@ pub fn set_cmd(
         },
     );
 
-    set_cmd.then(arg1);
+    set_cmd = set_cmd.then(arg1);
 
     set_cmd
 }
@@ -39,7 +39,7 @@ impl CommandHandler for SetGroupDefaultCommandHandler {
     fn handle(
         &self,
         sender: CommandSender,
-        server: Server,
+        _server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let group = args.get_value("group_name");

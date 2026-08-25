@@ -16,7 +16,7 @@ pub fn set_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let set_cmd = CommandNode::literal("set");
+    let mut set_cmd = CommandNode::literal("set");
 
     let arg1 = CommandNode::argument("weight", &ArgumentType::Integer((Some(0), Some(65535))))
         .execute(SetGroupWeightCommandHandler {
@@ -24,7 +24,7 @@ pub fn set_cmd(
             plugin_config,
         });
 
-    set_cmd.then(arg1);
+    set_cmd = set_cmd.then(arg1);
 
     set_cmd
 }

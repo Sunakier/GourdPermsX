@@ -20,14 +20,14 @@ pub fn add_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let add_cmd = CommandNode::literal("add");
+    let mut add_cmd = CommandNode::literal("add");
     let arg1 = CommandNode::argument("group", &ArgumentType::String(StringType::SingleWord))
         .execute(AddToGroupCommandHandler {
             plugin_data,
             plugin_config,
         });
 
-    add_cmd.then(arg1);
+    add_cmd = add_cmd.then(arg1);
 
     add_cmd
 }

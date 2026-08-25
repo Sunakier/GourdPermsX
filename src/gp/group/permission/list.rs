@@ -44,7 +44,7 @@ impl CommandHandler for ListPermissionsCommandHandler {
                 let secondary = plugin_config.color.secondary.clone();
 
                 if let Some(group_data) = self.plugin_data.get_group(&group) {
-                    let message = parse_message(&format!(
+                    let mut message = parse_message(&format!(
                         "&f[&{brand}GourdPerms&f] Group &{secondary}{}&{primary} Permissions:",
                         group
                     ));
@@ -55,7 +55,7 @@ impl CommandHandler for ListPermissionsCommandHandler {
                             false => "c",
                         };
 
-                        message.add_child(parse_message(&format!(
+                        message = message.add_child(parse_message(&format!(
                             "\n&{secondary}{}&{primary}: &{value_color}{}",
                             node, value
                         )));
