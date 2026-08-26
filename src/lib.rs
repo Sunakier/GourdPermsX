@@ -22,7 +22,7 @@ struct PermsPlugin {
 
 impl Plugin for PermsPlugin {
     fn new() -> Self {
-        let plugin_config = PluginConfig::new("plugins/GourdPerms/config.toml".to_string());
+        let plugin_config = PluginConfig::new("plugins/data/GourdPerms/config.toml".to_string());
 
         PermsPlugin {
             config: Arc::new(RwLock::new(plugin_config)),

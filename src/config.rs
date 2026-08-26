@@ -33,7 +33,10 @@ impl PluginConfig {
     pub fn read(&self) -> Result<PluginConfig, String> {
         match fs::read_to_string(&self.config_path) {
             Ok(content) => match toml::from_str::<PluginConfig>(&content) {
-                Ok(new_config) => Ok(new_config),
+                Ok(mut new_config) => {
+                    new_config.config_path = self.config_path.clone();
+                    Ok(new_config)
+                }
                 Err(err) => Err(err.to_string()),
             },
             Err(err) => Err(err.to_string()),
