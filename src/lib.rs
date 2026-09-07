@@ -16,17 +16,12 @@ mod events;
 mod gp;
 mod utils;
 
-struct PermsPlugin {
-    config: Arc<RwLock<PluginConfig>>,
-}
+struct PermsPlugin;
 
 impl Plugin for PermsPlugin {
     fn new() -> Self {
-        let plugin_config = PluginConfig::new("plugins/data/GourdPerms/config.toml".to_string());
 
-        PermsPlugin {
-            config: Arc::new(RwLock::new(plugin_config)),
-        }
+        PermsPlugin
     }
 
     fn metadata(&self) -> PluginMetadata {
@@ -40,11 +35,13 @@ impl Plugin for PermsPlugin {
         }
     }
 
-    fn on_load(&mut self, context: Context) -> pumpkin_plugin_api::Result<()> {
+    fn on_load(&self, context: Context) -> pumpkin_plugin_api::Result<()> {
         info!("GourdPerms for PumpkinMC loaded.");
 
+        let config_arc = Arc::new(RwLock::new(PluginConfig::new("plugins/data/GourdPerms/config.toml".to_string())));
+
         {
-            let mut config = self.config.write().unwrap();
+            let mut config = config_arc.write().unwrap();
             config.config_path = format!("{}/config.toml", context.get_data_folder());
             info!("Config Path: {}", config.config_path);
             config.read_and_update();
@@ -69,14 +66,14 @@ impl Plugin for PermsPlugin {
         })?;
 
         context.register_command(
-            gp::gp_cmd(Arc::clone(&data), Arc::clone(&self.config)),
+            gp::gp_cmd(Arc::clone(&data), Arc::clone(&config_arc)),
             "GourdPerms:admin",
         );
 
         Ok(())
     }
 
-    fn on_unload(&mut self, _context: Context) -> pumpkin_plugin_api::Result<()> {
+    fn on_unload(&self, _context: Context) -> pumpkin_plugin_api::Result<()> {
         info!("GourdPerms for PumpkinMC unloaded. Goodbye!");
         Ok(())
     }
