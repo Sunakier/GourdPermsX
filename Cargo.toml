@@ -1,6 +1,6 @@
 [package]
 name = "GourdPerms"
-version = "1.2.2"
+version = "1.2.3"
 edition = "2024"
 
 [lib]
@@ -8,7 +8,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 bincode = { version = "2.0.1", features = ["serde"] }
-pumpkin-plugin-api = { version = "0.1.0", git = "https://github.com/Pumpkin-MC/Pumpkin", package = "pumpkin-plugin-api" }
+pumpkin-plugin-api = "0.2.0"
 pumpkin-text-parser = { git = "https://codeberg.org/stormyyy/pumpkin-text-parser" }
 redb = { version = "4.1.0", features = ["uuid"] }
 serde = "1.0.228"
