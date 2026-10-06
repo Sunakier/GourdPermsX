@@ -1,3 +1,5 @@
+// lib.rs
+
 #![allow(non_snake_case)]
 use std::sync::{Arc, RwLock};
 
@@ -20,7 +22,6 @@ struct PermsPlugin;
 
 impl Plugin for PermsPlugin {
     fn new() -> Self {
-
         PermsPlugin
     }
 
@@ -38,7 +39,9 @@ impl Plugin for PermsPlugin {
     fn on_load(&self, context: Context) -> pumpkin_plugin_api::Result<()> {
         info!("GourdPerms for PumpkinMC loaded.");
 
-        let config_arc = Arc::new(RwLock::new(PluginConfig::new("plugins/data/GourdPerms/config.toml".to_string())));
+        let config_arc = Arc::new(RwLock::new(PluginConfig::new(
+            "plugins/data/GourdPerms/config.toml".to_string(),
+        )));
 
         {
             let mut config = config_arc.write().unwrap();

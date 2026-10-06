@@ -1,3 +1,5 @@
+// gp/group/weight/mod.rs
+
 use std::sync::{Arc, RwLock};
 
 use pumpkin_plugin_api::command::CommandNode;

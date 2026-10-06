@@ -1,3 +1,5 @@
+// data/mod.rs
+
 use pumpkin_plugin_api::Context;
 use redb::{Database, ReadableDatabase, ReadableTable, TableDefinition};
 use std::collections::{HashMap, HashSet};
@@ -144,6 +146,14 @@ impl PluginData {
                 .map(|(_, v)| v.value())
                 .collect(),
         )
+    }
+
+    pub fn get_default_groups(&self) -> Vec<Group> {
+        self.get_all_groups()
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|g| g.is_default)
+            .collect()
     }
 
     pub fn save_group(&self, name: &str, group: &Group) -> Result<(), redb::Error> {

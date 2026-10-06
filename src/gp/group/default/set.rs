@@ -1,15 +1,17 @@
+// gp/group/default/set.rs
+
 use std::sync::{Arc, RwLock};
 
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType},
     commands::CommandHandler,
-    server::Server,
+    server::{Player, Server},
     text::TextComponent,
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, utils::update_player_permissions};
 
 // /gp group default set
 pub fn set_cmd(
@@ -39,7 +41,7 @@ impl CommandHandler for SetGroupDefaultCommandHandler {
     fn handle(
         &self,
         sender: CommandSender,
-        _server: Server,
+        server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let group = args.get_value("group_name");
@@ -57,6 +59,12 @@ impl CommandHandler for SetGroupDefaultCommandHandler {
                     self.plugin_data
                         .save_group(&group_str, &group)
                         .expect("failed to save group.");
+
+                    // update permission for all online players in group
+                    update_player_permissions(
+                        Arc::clone(&self.plugin_data),
+                        server.get_all_players().iter().collect::<Vec<&Player>>(),
+                    );
 
                     sender.send_message(parse_message(&format!(
                         "&f[&{brand}GourdPerms&f]&{primary} Set default on group &{secondary}{}&{primary} to &a{}&{primary}.",

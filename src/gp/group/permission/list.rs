@@ -1,3 +1,5 @@
+// gp/group/permission/list.rs
+
 use std::sync::{Arc, RwLock};
 
 use pumpkin_plugin_api::{

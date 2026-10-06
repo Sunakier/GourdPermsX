@@ -1,3 +1,5 @@
+// gp/user/mod.rs
+
 pub mod group;
 pub mod permission;
 

@@ -1,4 +1,6 @@
-use std::sync::Arc;
+// utils.rs
+
+use std::{collections::HashMap, sync::Arc};
 
 use pumpkin_plugin_api::{player::Uuid as PlayerUuid, server::Player};
 use tracing::info;
@@ -20,22 +22,23 @@ pub fn update_player_permissions(plugin_data: Arc<PluginData>, players: Vec<&Pla
                     .expect("failed to add player")
             });
 
-        // sort by group priority, ascending
-        let mut player_groups = player_data
-            .groups
-            .clone()
-            .into_iter()
-            .map(|v| plugin_data.get_group(&v).expect("could not find group"))
-            .collect::<Vec<Group>>();
-        player_groups.sort_by_key(|a| a.weight);
+        let mut groups: HashMap<String, Group> = HashMap::new();
 
-        info!(
-            "player_groups order: {:?}",
-            player_groups
-                .iter()
-                .map(|g| (g.name.clone(), g.weight))
-                .collect::<Vec<_>>()
-        );
+        // add implicit default groups
+        for g in plugin_data.get_default_groups() {
+            groups.insert(g.name.clone(), g);
+        }
+
+        // add explicit groups
+        for name in &player_data.groups {
+            if let Some(g) = plugin_data.get_group(name) {
+                groups.insert(g.name.clone(), g);
+            }
+        }
+
+        let mut player_groups: Vec<Group> = groups.into_values().collect();
+        // sort groups by their weight, ascending, with name as a tiebreaker
+        player_groups.sort_by(|a, b| a.weight.cmp(&b.weight).then_with(|| a.name.cmp(&b.name)));
 
         // TODO: uncomment when player.clear_permissions() pull request is accepted
         //player.clear_permissions();

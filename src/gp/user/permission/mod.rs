@@ -1,3 +1,5 @@
+// gp/user/permission/mod.rs
+
 pub mod check;
 pub mod list;
 pub mod set;

@@ -1,3 +1,5 @@
+// gp/group/mod.rs
+
 pub mod create;
 pub mod default;
 pub mod delete;
@@ -19,6 +21,11 @@ pub fn group_command(
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
     let mut group_node = CommandNode::literal("group");
+
+    group_node = group_node.then(default::default_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
     group_node = group_node.then(create::create_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
