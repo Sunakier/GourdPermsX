@@ -22,10 +22,6 @@ pub fn group_command(
 ) -> CommandNode {
     let mut group_node = CommandNode::literal("group");
 
-    group_node = group_node.then(default::default_cmd(
-        Arc::clone(&plugin_data),
-        Arc::clone(&plugin_config),
-    ));
     group_node = group_node.then(create::create_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
@@ -42,6 +38,10 @@ pub fn group_command(
     // if no literals matched
     let mut group_name_arg =
         CommandNode::argument("group_name", &ArgumentType::String(StringType::SingleWord));
+    group_name_arg = group_name_arg.then(default::default_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
     group_name_arg = group_name_arg.then(permission::permission_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
