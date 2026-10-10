@@ -47,6 +47,6 @@ Configuration is done through the `config.toml` file in the `plugins/gourd_perms
 ## Todo
 - [x] Pretty, colored messages
 - [x] Store data in a DB rather than `data.json`
+- [x] Finish implementing default groups
 - [ ] Rank prefix and suffix (optional through config)
-- [ ] Finish implementing default groups
 - [ ] Specific permissions for each command
