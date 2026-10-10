@@ -1,10 +1,18 @@
 # Gourd Perms
+
 A permissions & ranks plugin for PumpkinMC.
 
 This plugin does not take over the vanilla permissions check system, but uses it.
 
 ## AI Disclaimer
+
 There was NO AI used in the development of this plugin, although it WAS in [this crate](https://codeberg.org/stormyyy/pumpkin-text-parser) I used for easy color formatting.
+
+## Behavior Warning
+
+If you notice player's permissions haven't updated after a group is deleted or a group is no longer default, this is expected.
+
+The Pumpkin plugin API currently doesn't have a way to easily clear all existing permissions from a player to do a "refresh", so just restart the server when this happens.
 
 ## Commands
 `/gp` 
@@ -31,7 +39,7 @@ There was NO AI used in the development of this plugin, although it WAS in [this
 		* `weight`
 		  * `set` {weight} - sets a group's weight to anything from 0-65535.
 		* `default`
-		  * `set` {bool} - sets whether a group should be added by default to all players. (IMPLEMENTATION UNFINISHED)
+		  * `set` {bool} - sets whether a group should be added by default to all players.
 
 ## Configuration
 Configuration is done through the `config.toml` file in the `plugins/gourd_perms` directory. A server restart is required for configuration changes to take place.
