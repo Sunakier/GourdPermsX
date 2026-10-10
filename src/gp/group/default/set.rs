@@ -74,7 +74,7 @@ impl CommandHandler for SetGroupDefaultCommandHandler {
                     Ok(1)
                 } else {
                     Err(CommandError::CommandFailed(TextComponent::text(
-                        "Failed to get weight. Make sure it is between 0-255.",
+                        "Invalid group.",
                     )))
                 }
             }

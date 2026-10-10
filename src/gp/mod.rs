@@ -6,6 +6,7 @@ pub mod user;
 use std::sync::{Arc, RwLock};
 
 use pumpkin_plugin_api::command::Command;
+use tracing::info;
 
 use crate::{
     config::PluginConfig,
@@ -15,10 +16,9 @@ use crate::{
 
 // /gp
 pub fn gp_cmd(plugin_data: Arc<PluginData>, plugin_config: Arc<RwLock<PluginConfig>>) -> Command {
-    let aliases = ["gp".to_string(), "gourd_perms".to_string()];
     let description = "The main command of Gourd Perms.";
 
-    let mut command = Command::new(&aliases, description);
+    let mut command = Command::new(&["GourdPerms".to_string(), "gp".to_string()], description);
     command = command.then(user_command(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
@@ -27,6 +27,8 @@ pub fn gp_cmd(plugin_data: Arc<PluginData>, plugin_config: Arc<RwLock<PluginConf
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));
+
+    info!("COMMAND HAS BEEN RETURNED!");
 
     command
 }
