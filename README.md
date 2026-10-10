@@ -42,7 +42,7 @@ The Pumpkin plugin API currently doesn't have a way to easily clear all existing
 		  * `set` {bool} - sets whether a group should be added by default to all players.
 
 ## Configuration
-Configuration is done through the `config.toml` file in the `plugins/gourd_perms` directory. A server restart is required for configuration changes to take place.
+Configuration is done through the `config.toml` file in the `plugins/data/GourdPerms/` directory. A server restart is required for configuration changes to take place.
 
 ## Todo
 - [x] Pretty, colored messages
