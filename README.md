@@ -50,3 +50,4 @@ Configuration is done through the `config.toml` file in the `plugins/gourd_perms
 - [x] Finish implementing default groups
 - [ ] Rank prefix and suffix (optional through config)
 - [ ] Specific permissions for each command
+- [ ] Spigot-like permission nodes with wildcards (i.e. `GourdPerms.admin` instead of `GourdPerms:admin`)
