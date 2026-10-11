@@ -7,10 +7,7 @@ use pumpkin_plugin_api::{
     server::Server,
 };
 
-use crate::{
-    data::{Group, PluginData},
-    utils::{puuid_to_string, update_player_permissions},
-};
+use crate::{data::PluginData, utils::update_player_permissions};
 
 pub struct PlayerJoinHandler {
     pub plugin_data: Arc<PluginData>,
