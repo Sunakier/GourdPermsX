@@ -1,6 +1,7 @@
-use std::collections::{HashMap, HashSet};
+// data/legacy/v1.rs
 
 use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
 
 use crate::data::wrapper::StoredName;
 

@@ -1,10 +1,10 @@
-use std::fmt::Debug;
-
 // data/migrate.rs
+
 use redb::{
     Database, ReadableDatabase, ReadableTable, TableDefinition, TableHandle, WriteTransaction,
 };
 use serde::{Serialize, de::DeserializeOwned};
+use std::fmt::Debug;
 use tracing::warn;
 
 use crate::data::{
