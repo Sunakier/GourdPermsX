@@ -15,6 +15,14 @@ mod wrapper;
 const PLAYER_TABLE: TableDefinition<&str, Bincode<Player>> = TableDefinition::new("players");
 const GROUPS_TABLE: TableDefinition<&str, Bincode<Group>> = TableDefinition::new("groups");
 
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+pub struct Meta {
+    pub prefix: Option<String>,
+    pub suffix: Option<String>,
+    // any arbitrary key-value data like max-homes = 5
+    pub values: HashMap<String, String>,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Group {
     pub name: String,
