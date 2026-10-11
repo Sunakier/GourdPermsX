@@ -38,7 +38,7 @@ impl PluginConfig {
             },
             chat: ChatConfig {
                 handle_chat_formatting: false,
-                message_template: "%PREFIX%%USER%%SUFFIX%:".to_string(),
+                message_template: "%PREFIX%%USER%%SUFFIX%&r: %MSG%".to_string(),
             },
         }
     }

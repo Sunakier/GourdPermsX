@@ -2,10 +2,30 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use pumpkin_plugin_api::server::Player;
+use crate::data::{Group, Player as PlayerData, PluginData};
+use pumpkin_plugin_api::Player;
 use tracing::info;
 
-use crate::data::{Group, PluginData};
+// a player's groups sorted by their weight, ascending, with name as a tiebreaker
+pub fn effective_groups(plugin_data: &PluginData, player_data: &PlayerData) -> Vec<Group> {
+    let mut groups: HashMap<String, Group> = HashMap::new();
+
+    // implicit default groups
+    for g in plugin_data.get_default_groups() {
+        groups.insert(g.name.clone(), g);
+    }
+
+    // explicit groups
+    for name in &player_data.groups {
+        if let Some(g) = plugin_data.get_group(name) {
+            groups.insert(g.name.clone(), g);
+        }
+    }
+
+    let mut sorted: Vec<Group> = groups.into_values().collect();
+    sorted.sort_by(|a, b| a.weight.cmp(&b.weight).then_with(|| a.name.cmp(&b.name)));
+    sorted
+}
 
 pub fn update_player_permissions(plugin_data: Arc<PluginData>, players: Vec<&Player>) {
     for player in players {
@@ -17,28 +37,10 @@ pub fn update_player_permissions(plugin_data: Arc<PluginData>, players: Vec<&Pla
                     .expect("failed to add player")
             });
 
-        let mut groups: HashMap<String, Group> = HashMap::new();
-
-        // add implicit default groups
-        for g in plugin_data.get_default_groups() {
-            groups.insert(g.name.clone(), g);
-        }
-
-        // add explicit groups
-        for name in &player_data.groups {
-            if let Some(g) = plugin_data.get_group(name) {
-                groups.insert(g.name.clone(), g);
-            }
-        }
-
-        let mut player_groups: Vec<Group> = groups.into_values().collect();
-        // sort groups by their weight, ascending, with name as a tiebreaker
-        player_groups.sort_by(|a, b| a.weight.cmp(&b.weight).then_with(|| a.name.cmp(&b.name)));
-
         // TODO: uncomment when player.clear_permissions() pull request is accepted
         //player.clear_permissions();
 
-        for group in player_groups {
+        for group in effective_groups(&plugin_data, &player_data) {
             for (permission, value) in group.permissions.iter() {
                 info!(
                     "Applying {:?} = {} (group weight {})",
@@ -52,4 +54,36 @@ pub fn update_player_permissions(plugin_data: Arc<PluginData>, players: Vec<&Pla
             player.set_permission(permission, *value);
         }
     }
+}
+
+#[derive(Default, Debug)]
+pub struct ResolvedMeta {
+    pub prefix: Option<String>,
+    pub suffix: Option<String>,
+    pub values: HashMap<String, String>,
+}
+
+// first group meta is applied, then player-specific ones to overwrite
+pub fn resolve_meta(plugin_data: &PluginData, player_data: &PlayerData) -> ResolvedMeta {
+    let mut out = ResolvedMeta::default();
+
+    for group in effective_groups(plugin_data, player_data) {
+        if let Some(p) = &group.meta.prefix {
+            out.prefix = Some(p.clone());
+        }
+        if let Some(s) = &group.meta.suffix {
+            out.suffix = Some(s.clone());
+        }
+        out.values.extend(group.meta.values.clone());
+    }
+
+    if let Some(p) = &player_data.meta.prefix {
+        out.prefix = Some(p.clone());
+    }
+    if let Some(s) = &player_data.meta.suffix {
+        out.suffix = Some(s.clone());
+    }
+    out.values.extend(player_data.meta.values.clone());
+
+    out
 }

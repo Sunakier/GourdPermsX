@@ -10,7 +10,11 @@ use pumpkin_plugin_api::{
 };
 use tracing::info;
 
-use crate::{config::PluginConfig, data::PluginData, events::join::PlayerJoinHandler};
+use crate::{
+    config::PluginConfig,
+    data::PluginData,
+    events::{join::PlayerJoinHandler, player_chat::PlayerChatHandler},
+};
 
 mod config;
 mod data;
@@ -58,6 +62,15 @@ impl Plugin for PermsPlugin {
         context.register_event_handler(
             PlayerJoinHandler {
                 plugin_data: Arc::clone(&data),
+            },
+            EventPriority::Normal,
+            true,
+        )?;
+
+        context.register_event_handler(
+            PlayerChatHandler {
+                plugin_data: Arc::clone(&data),
+                plugin_config: Arc::clone(&config_arc),
             },
             EventPriority::Normal,
             true,
