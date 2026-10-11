@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::wrapper::Bincode;
 
+mod legacy;
+mod migrate;
 mod wrapper;
 
 const PLAYER_TABLE: TableDefinition<&str, Bincode<Player>> = TableDefinition::new("players");
@@ -34,6 +36,7 @@ pub struct Group {
     //pub added_as_default: bool,
     // whether the group is currently marked as a default group
     pub is_default: bool,
+    pub meta: Meta,
 }
 
 impl Group {
@@ -62,6 +65,7 @@ impl Group {
 pub struct Player {
     pub groups: HashSet<String>,
     pub permissions: HashMap<String, bool>,
+    pub meta: Meta,
 }
 
 impl Player {
@@ -93,14 +97,25 @@ pub struct PluginData {
 }
 
 impl PluginData {
-    pub fn new(context: &Context) -> Self {
+    pub fn new(context: &Context) -> Result<PluginData, Box<dyn std::error::Error>> {
         let mut path = PathBuf::from(context.get_data_folder());
         path.push("db.bin");
-        let db = Database::create(path).expect("failed to create db");
-        Self {
+        let mut db = Database::create(&path).expect("failed to create db");
+
+        // create a backup if a migration will occur
+        if matches!(migrate::stored_version(&db)?, Some(v) if v < migrate::CURRENT_VERSION) {
+            let v = migrate::stored_version(&db)?.unwrap();
+            drop(db);
+            std::fs::copy(&path, path.with_file_name(format!("db.bin.bak-v{v}")))?;
+            db = Database::create(&path)?;
+        }
+
+        migrate::run(&db)?;
+
+        Ok(Self {
             db: Arc::new(db),
             //default_groups: Vec::new(),
-        }
+        })
     }
 
     pub fn get_player(&self, uuid: &str) -> Option<Player> {

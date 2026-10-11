@@ -16,7 +16,7 @@ use pumpkin_text_parser::parse_message;
 
 use crate::{
     config::PluginConfig,
-    data::{Group, PluginData},
+    data::{Group, Meta, PluginData},
 };
 
 // /gp group create
@@ -81,6 +81,7 @@ impl CommandHandler for CreateGroupCommandHandler {
                                     permissions: HashMap::new(),
                                     weight: weight as u16,
                                     is_default: false,
+                                    meta: Meta::default(),
                                 },
                             )
                             .expect("failed to save group");

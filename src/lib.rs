@@ -38,6 +38,8 @@ impl Plugin for PermsPlugin {
 
     fn on_load(&self, context: Context) -> pumpkin_plugin_api::Result<()> {
         info!("GourdPerms for PumpkinMC loaded.");
+        info!("{:?}", std::any::type_name::<data::Player>());
+        info!("{:?}", std::any::type_name::<data::Group>());
 
         let config_arc = Arc::new(RwLock::new(PluginConfig::new(
             "plugins/data/GourdPerms/config.toml".to_string(),
@@ -51,7 +53,7 @@ impl Plugin for PermsPlugin {
             config.write();
         }
 
-        let data = Arc::new(PluginData::new(&context));
+        let data = Arc::new(PluginData::new(&context).expect("Failed to load plugin data."));
 
         context.register_event_handler(
             PlayerJoinHandler {

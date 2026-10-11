@@ -6,7 +6,7 @@ This plugin does not take over the vanilla permissions check system, but uses it
 
 ## AI Disclaimer
 
-There was NO AI used in the development of this plugin, although it WAS in [this crate](https://codeberg.org/stormyyy/pumpkin-text-parser) I used for easy color formatting.
+A majority of this plugin is hand-written code, aside from the database migration system and [this crate](https://codeberg.org/stormyyy/pumpkin-text-parser) I used for easy color formatting.
 
 ## Behavior Warning
 
