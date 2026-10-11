@@ -59,6 +59,22 @@ impl Group {
     pub fn set_default(&mut self, default: bool) {
         self.is_default = default;
     }
+
+    pub fn set_prefix(&mut self, prefix: &str) {
+        self.meta.prefix = Some(prefix.to_string());
+    }
+
+    pub fn unset_prefix(&mut self) {
+        self.meta.prefix = None;
+    }
+
+    pub fn set_suffix(&mut self, suffix: &str) {
+        self.meta.suffix = Some(suffix.to_string());
+    }
+
+    pub fn unset_suffix(&mut self) {
+        self.meta.suffix = None;
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
@@ -87,6 +103,22 @@ impl Player {
 
     pub fn _has_permission_set(&self, node: &str) -> Option<bool> {
         self.permissions.get(node).copied()
+    }
+
+    pub fn set_prefix(&mut self, prefix: &str) {
+        self.meta.prefix = Some(prefix.to_string());
+    }
+
+    pub fn unset_prefix(&mut self) {
+        self.meta.prefix = None;
+    }
+
+    pub fn set_suffix(&mut self, suffix: &str) {
+        self.meta.suffix = Some(suffix.to_string());
+    }
+
+    pub fn unset_suffix(&mut self) {
+        self.meta.suffix = None;
     }
 }
 

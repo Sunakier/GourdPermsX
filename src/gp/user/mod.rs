@@ -2,6 +2,8 @@
 
 pub mod group;
 pub mod permission;
+pub mod prefix;
+pub mod suffix;
 
 use std::sync::{Arc, RwLock};
 
@@ -23,6 +25,14 @@ pub fn user_command(
         Arc::clone(&plugin_config),
     ));
     players_arg = players_arg.then(group::group_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    players_arg = players_arg.then(prefix::prefix_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    players_arg = players_arg.then(suffix::suffix_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));

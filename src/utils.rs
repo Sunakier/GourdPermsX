@@ -2,23 +2,18 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use pumpkin_plugin_api::{player::Uuid as PlayerUuid, server::Player};
+use pumpkin_plugin_api::server::Player;
 use tracing::info;
-use uuid::Uuid;
 
 use crate::data::{Group, PluginData};
-
-pub fn puuid_to_string(player_uuid: PlayerUuid) -> String {
-    Uuid::from_u64_pair(player_uuid.high, player_uuid.low).to_string()
-}
 
 pub fn update_player_permissions(plugin_data: Arc<PluginData>, players: Vec<&Player>) {
     for player in players {
         let player_data = plugin_data
-            .get_player(&puuid_to_string(player.get_id()))
+            .get_player(&player.get_id().to_string())
             .unwrap_or_else(|| {
                 plugin_data
-                    .add_player(&puuid_to_string(player.get_id()))
+                    .add_player(&player.get_id().to_string())
                     .expect("failed to add player")
             });
 

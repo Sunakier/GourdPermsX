@@ -11,11 +11,7 @@ use pumpkin_plugin_api::{
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{
-    config::PluginConfig,
-    data::PluginData,
-    utils::{puuid_to_string, update_player_permissions},
-};
+use crate::{config::PluginConfig, data::PluginData, utils::update_player_permissions};
 
 // /gp user group add
 pub fn add_cmd(
@@ -58,7 +54,7 @@ impl CommandHandler for AddToGroupCommandHandler {
 
                 if let Some(group) = self.plugin_data.get_group(&group_str) {
                     for player in players.iter() {
-                        let uid = puuid_to_string(player.get_id());
+                        let uid = player.get_id().to_string();
                         if let Some(mut player_data) = self.plugin_data.get_player(&uid) {
                             player_data.add_to_group(group.clone());
 

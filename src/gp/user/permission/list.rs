@@ -11,7 +11,7 @@ use pumpkin_plugin_api::{
 };
 use pumpkin_text_parser::parse_message;
 
-use crate::{config::PluginConfig, data::PluginData, utils::puuid_to_string};
+use crate::{config::PluginConfig, data::PluginData};
 
 // /gp user permission list
 pub fn list_cmd(
@@ -53,7 +53,7 @@ impl CommandHandler for ListPermissionsCommandHandler {
 
                 if let Some(player_data) = self
                     .plugin_data
-                    .get_player(&puuid_to_string(players[0].get_id()))
+                    .get_player(&players[0].get_id().to_string())
                 {
                     let mut message = parse_message(&format!(
                         "&f[&{brand}GourdPerms&f] &{secondary}{}'s&{primary} Permissions:",

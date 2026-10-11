@@ -5,6 +5,8 @@ pub mod default;
 pub mod delete;
 pub mod list;
 pub mod permission;
+pub mod prefix;
+pub mod suffix;
 pub mod weight;
 
 use std::sync::{Arc, RwLock};
@@ -47,6 +49,14 @@ pub fn group_command(
         Arc::clone(&plugin_config),
     ));
     group_name_arg = group_name_arg.then(weight::weight_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    group_name_arg = group_name_arg.then(prefix::prefix_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    group_name_arg = group_name_arg.then(suffix::suffix_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));
