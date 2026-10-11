@@ -26,28 +26,44 @@ The Pumpkin plugin API currently doesn't have a way to easily clear all existing
 		 * `add` {group_name} - adds the player to a group.
 		 * `remove` {group_name} - removes the player from a group.
 		 * `list` - lists all groups the player is added to.
+	* `prefix`
+  	* `set` {prefix} - sets a prefix on the player. Overwrites any group prefix.
+    * `unset` - removes the prefix from the player, if it exists.
+	* `suffix`
+  	* `set` {suffix} - sets a suffix on the player. Overwrites any group suffix.
+    * `unset` - removes the suffix from the player, if it exists.
 * `group`
-	* `list` - lists all available groups and their weights (priority over each other).
-	* `create` {group_name} {weight} - creates a new group with a specified weight.
-	* `delete` {group_name} - delete an existing group.
-	* {group_name}
-		* `permission`
-			* `set` {node} {value} - sets a permission node on a group to `true` or `false`.
-			* `unset` {remove} - removes a set permission node from a group.
-			* `list` - lists all set permission nodes on a group.
-			* `check` {node} - checks what a group's permission node is set to.
-		* `weight`
-		  * `set` {weight} - sets a group's weight to anything from 0-65535.
-		* `default`
-		  * `set` {bool} - sets whether a group should be added by default to all players.
+  * `list` - lists all available groups and their weights (priority over each other).
+  * `create` {group_name} {weight} - creates a new group with a specified weight.
+  * `delete` {group_name} - deletes an existing group.
+  * {group_name}
+    * `permission`
+      * `set` {node} {value} - sets a permission node on a group to `true` or `false`.
+      * `unset` {node} - removes a set permission node from a group.
+      * `list` - lists all set permission nodes on a group.
+      * `check` {node} - checks what a group's permission node is set to.
+    * `prefix`
+      * `set` {prefix} - sets a prefix on the group. Priority is based on weight.
+      * `unset` - removes the prefix from the group, if it exists.
+    * `suffix`
+      * `set` {suffix} - sets a suffix on the group. Priority is based on weight.
+      * `unset` - removes the suffix from the group, if it exists.
+    * `weight`
+      * `set` {weight} - sets a group's weight to anything from 0-65535.
+    * `default`
+      * `set` {bool} - sets whether a group should be added by default to all players.
 
 ## Configuration
 Configuration is done through the `config.toml` file in the `plugins/data/GourdPerms/` directory. A server restart is required for configuration changes to take place.
+
+## Permissions
+* `GourdPerms:admin` - access to all `/gp` commands.
+* `GourdPerms:chat_formatting` - allows the player to use chat formatting like `&a` for green color.
 
 ## Todo
 - [x] Pretty, colored messages
 - [x] Store data in a DB rather than `data.json`
 - [x] Finish implementing default groups
-- [ ] Rank prefix and suffix (optional through config)
+- [x] Rank prefix and suffix (optional through config)
 - [ ] Specific permissions for each command
 - [ ] Spigot-like permission nodes with wildcards (i.e. `GourdPerms.admin` instead of `GourdPerms:admin`)
