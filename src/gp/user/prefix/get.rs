@@ -64,7 +64,7 @@ impl CommandHandler for GetPrefixCommandHandler {
                     }
                 }
 
-                return Ok(1);
+                Ok(1)
             }
             _ => Err(CommandError::CommandFailed(TextComponent::text(
                 "Invalid arguments.",

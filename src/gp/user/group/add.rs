@@ -60,7 +60,7 @@ impl CommandHandler for AddToGroupCommandHandler {
 
                             sender.send_message(parse_message(&format!(
                                 "&f[&{brand}GourdPerms&f]&{primary} Successfully added &{secondary}{}&{primary} to group &{secondary}{}&{primary}.",
-                                &player.get_name(),
+                                player.get_name(),
                                 group_str
                             )));
 

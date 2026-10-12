@@ -18,12 +18,10 @@ pub fn unset_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let unset_cmd = CommandNode::literal("unset").execute(UnsetSuffixCommandHandler {
+    CommandNode::literal("unset").execute(UnsetSuffixCommandHandler {
         plugin_data,
         plugin_config,
-    });
-
-    unset_cmd
+    })
 }
 
 pub struct UnsetSuffixCommandHandler {
@@ -63,7 +61,7 @@ impl CommandHandler for UnsetSuffixCommandHandler {
                     }
                 }
 
-                return Ok(1);
+                Ok(1)
             }
             _ => Err(CommandError::CommandFailed(TextComponent::text(
                 "Invalid arguments.",

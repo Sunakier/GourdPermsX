@@ -18,12 +18,10 @@ pub fn unset_cmd(
     plugin_data: Arc<PluginData>,
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
-    let unset_cmd = CommandNode::literal("unset").execute(UnsetsuffixCommandHandler {
+    CommandNode::literal("unset").execute(UnsetsuffixCommandHandler {
         plugin_data,
         plugin_config,
-    });
-
-    unset_cmd
+    })
 }
 
 pub struct UnsetsuffixCommandHandler {
