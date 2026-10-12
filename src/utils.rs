@@ -42,10 +42,6 @@ pub fn update_player_permissions(plugin_data: Arc<PluginData>, players: Vec<&Pla
 
         for group in effective_groups(&plugin_data, &player_data) {
             for (permission, value) in group.permissions.iter() {
-                info!(
-                    "Applying {:?} = {} (group weight {})",
-                    permission, value, group.weight
-                );
                 player.set_permission(permission, *value);
             }
         }

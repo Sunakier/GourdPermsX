@@ -42,8 +42,6 @@ impl Plugin for PermsPlugin {
 
     fn on_load(&self, context: Context) -> pumpkin_plugin_api::Result<()> {
         info!("GourdPerms for PumpkinMC loaded.");
-        info!("{:?}", std::any::type_name::<data::Player>());
-        info!("{:?}", std::any::type_name::<data::Group>());
 
         let config_arc = Arc::new(RwLock::new(PluginConfig::new(
             "plugins/data/GourdPerms/config.toml".to_string(),
@@ -52,7 +50,6 @@ impl Plugin for PermsPlugin {
         {
             let mut config = config_arc.write().unwrap();
             config.config_path = format!("{}/config.toml", context.get_data_folder());
-            info!("Config Path: {}", config.config_path);
             config.read_and_update();
             config.write();
         }

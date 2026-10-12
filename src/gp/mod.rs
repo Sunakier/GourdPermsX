@@ -28,7 +28,5 @@ pub fn gp_cmd(plugin_data: Arc<PluginData>, plugin_config: Arc<RwLock<PluginConf
         Arc::clone(&plugin_config),
     ));
 
-    info!("COMMAND HAS BEEN RETURNED!");
-
     command
 }
