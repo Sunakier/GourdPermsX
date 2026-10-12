@@ -4,7 +4,6 @@ use std::{collections::HashMap, sync::Arc};
 
 use crate::data::{Group, Player as PlayerData, PluginData};
 use pumpkin_plugin_api::Player;
-use tracing::info;
 
 // a player's groups sorted by their weight, ascending, with name as a tiebreaker
 pub fn effective_groups(plugin_data: &PluginData, player_data: &PlayerData) -> Vec<Group> {

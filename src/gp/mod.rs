@@ -6,7 +6,6 @@ pub mod user;
 use std::sync::{Arc, RwLock};
 
 use pumpkin_plugin_api::command::Command;
-use tracing::info;
 
 use crate::{
     config::PluginConfig,
