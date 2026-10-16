@@ -3,10 +3,12 @@ use std::sync::{Arc, RwLock};
 use pumpkin_plugin_api::{
     EventHandler, Server,
     events::{EventData, PlayerChatEvent},
+    ipc,
     permission::PermissionLevel,
     text::TextComponent,
 };
 use pumpkin_text_parser::parse_message;
+use tracing::error;
 
 use crate::{config::PluginConfig, data::PluginData, utils::resolve_meta};
 
@@ -34,12 +36,28 @@ impl EventHandler<PlayerChatEvent> for PlayerChatHandler {
             let prefix = resolved.prefix.unwrap_or_default();
             let suffix = resolved.suffix.unwrap_or_default();
 
+            let mut faction_name = String::new();
+
+            if let Ok(resp) =
+                ipc::send_ipc_message("Factions", &format!("get_faction^{}", id).as_bytes())
+            {
+                match resp {
+                    Ok(name) => {
+                        faction_name = String::from_utf8(name).unwrap_or_else(|_| "".to_string());
+                    }
+                    Err(err) => {
+                        error!("Error sending IPC message to Factions: {:?}", err);
+                    }
+                }
+            }
+
             let template = plugin_config
                 .chat
                 .message_template
                 .replace("%PREFIX%", &prefix)
                 .replace("%SUFFIX%", &suffix)
-                .replace("%USER%", &event.player.get_name());
+                .replace("%USER%", &event.player.get_name())
+                .replace("%FACTION%", &faction_name);
 
             // split around %MSG% so the message isn't always parsed
             let (head, tail) = template

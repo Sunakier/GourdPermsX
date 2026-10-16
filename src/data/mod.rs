@@ -125,7 +125,6 @@ impl Player {
 #[derive(Debug, Clone)]
 pub struct PluginData {
     db: Arc<Database>,
-    //default_groups: Vec<Group>,
 }
 
 impl PluginData {
@@ -144,10 +143,7 @@ impl PluginData {
 
         migrate::run(&db)?;
 
-        Ok(Self {
-            db: Arc::new(db),
-            //default_groups: Vec::new(),
-        })
+        Ok(Self { db: Arc::new(db) })
     }
 
     pub fn get_player(&self, uuid: &str) -> Option<Player> {
