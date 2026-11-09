@@ -36,20 +36,25 @@ impl EventHandler<PlayerChatEvent> for PlayerChatHandler {
             let prefix = resolved.prefix.unwrap_or_default();
             let suffix = resolved.suffix.unwrap_or_default();
 
-            let mut faction_name = String::new();
+            let uses_faction = plugin_config.chat.message_template.contains("%FACTION%");
 
-            if let Ok(resp) =
-                ipc::send_ipc_message("Factions", &format!("get_faction^{}", id).as_bytes())
-            {
-                match resp {
-                    Ok(name) => {
-                        faction_name = String::from_utf8(name).unwrap_or_else(|_| "".to_string());
+            let faction_name = if uses_faction {
+                if let Ok(resp) =
+                    ipc::send_ipc_message("Factions", &format!("get_faction^{}", id).as_bytes())
+                {
+                    match resp {
+                        Ok(name) => String::from_utf8(name).unwrap_or_else(|_| "".to_string()),
+                        Err(err) => {
+                            error!("Error sending IPC message to Factions: {:?}", err);
+                            String::new()
+                        }
                     }
-                    Err(err) => {
-                        error!("Error sending IPC message to Factions: {:?}", err);
-                    }
+                } else {
+                    String::new()
                 }
-            }
+            } else {
+                String::new()
+            };
 
             let template = plugin_config
                 .chat
