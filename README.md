@@ -4,9 +4,11 @@ A permissions & ranks plugin for PumpkinMC.
 
 This plugin does not take over the vanilla permissions check system, but uses it.
 
+Build for `wasm32-wasip3` and Pumpkin Wasm API `0.2.0`. Chat and command messages use Pumpkin’s built-in `TextComponent::from_legacy_string_with_code` for formatting codes such as `&a`. A [local adapter](src/text.rs) converts `&#RRGGBB` colors and preserves literal ampersands in text such as `AT&T`.
+
 ## AI Disclaimer
 
-A majority of this plugin is hand-written code, aside from the database migration system and [this crate](https://codeberg.org/stormyyy/pumpkin-text-parser) I used for easy color formatting.
+Most of this plugin was written by hand. AI assisted with the database migration system and the Wasm API 0.2 migration.
 
 ## Behavior Warning
 

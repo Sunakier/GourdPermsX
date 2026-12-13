@@ -2,6 +2,7 @@
 
 use std::sync::{Arc, RwLock};
 
+use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
@@ -9,7 +10,6 @@ use pumpkin_plugin_api::{
     server::Server,
     text::TextComponent,
 };
-use pumpkin_text_parser::parse_message;
 
 use crate::{config::PluginConfig, data::PluginData};
 
@@ -37,7 +37,7 @@ pub struct UnsetPermissionCommandHandler {
 }
 
 impl CommandHandler for UnsetPermissionCommandHandler {
-    fn handle(
+    async fn handle(
         &self,
         sender: CommandSender,
         _server: Server,

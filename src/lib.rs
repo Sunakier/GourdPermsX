@@ -20,6 +20,7 @@ mod config;
 mod data;
 mod events;
 mod gp;
+mod text;
 mod utils;
 
 struct PermsPlugin;
@@ -40,7 +41,7 @@ impl Plugin for PermsPlugin {
         }
     }
 
-    fn on_load(&self, context: Context) -> pumpkin_plugin_api::Result<()> {
+    async fn on_load(&self, context: Context) -> pumpkin_plugin_api::Result<()> {
         info!("GourdPerms for PumpkinMC loaded.");
 
         let config_arc = Arc::new(RwLock::new(PluginConfig::new(
@@ -50,7 +51,9 @@ impl Plugin for PermsPlugin {
         {
             let mut config = config_arc.write().unwrap();
             config.config_path = format!("{}/config.toml", context.get_data_folder());
-            config.read_and_update();
+            if std::path::Path::new(&config.config_path).exists() {
+                config.read_and_update();
+            }
             config.write();
         }
 
@@ -62,7 +65,7 @@ impl Plugin for PermsPlugin {
             },
             EventPriority::Normal,
             true,
-        )?;
+        );
 
         context.register_event_handler(
             PlayerChatHandler {
@@ -71,7 +74,7 @@ impl Plugin for PermsPlugin {
             },
             EventPriority::Normal,
             true,
-        )?;
+        );
 
         context.register_permission(&Permission {
             node: "GourdPerms:admin".into(),
@@ -80,15 +83,17 @@ impl Plugin for PermsPlugin {
             children: Vec::new(),
         })?;
 
-        context.register_command(
-            gp::gp_cmd(Arc::clone(&data), Arc::clone(&config_arc)),
-            "GourdPerms:admin",
-        );
+        context
+            .register_command(
+                gp::gp_cmd(Arc::clone(&data), Arc::clone(&config_arc)),
+                "GourdPerms:admin".into(),
+            )
+            .await;
 
         Ok(())
     }
 
-    fn on_unload(&self, _context: Context) -> pumpkin_plugin_api::Result<()> {
+    async fn on_unload(&self, _context: Context) -> pumpkin_plugin_api::Result<()> {
         info!("GourdPerms for PumpkinMC unloaded. Goodbye!");
         Ok(())
     }

@@ -2,6 +2,7 @@
 
 use std::sync::{Arc, RwLock};
 
+use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
@@ -9,7 +10,6 @@ use pumpkin_plugin_api::{
     server::{Player, Server},
     text::TextComponent,
 };
-use pumpkin_text_parser::parse_message;
 
 use crate::{config::PluginConfig, data::PluginData, utils::update_player_permissions};
 
@@ -37,7 +37,7 @@ pub struct SetPrefixCommandHandler {
 }
 
 impl CommandHandler for SetPrefixCommandHandler {
-    fn handle(
+    async fn handle(
         &self,
         sender: CommandSender,
         server: Server,

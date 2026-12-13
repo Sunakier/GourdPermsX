@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use pumpkin_plugin_api::{
-    events::{EventData, EventHandler, PlayerJoinEvent},
+    events::{EventHandler, EventRef, PlayerJoinEvent},
     server::Server,
 };
 
@@ -14,13 +14,11 @@ pub struct PlayerJoinHandler {
 }
 
 impl EventHandler<PlayerJoinEvent> for PlayerJoinHandler {
-    fn handle(
-        &self,
-        _server: Server,
-        event: EventData<PlayerJoinEvent>,
-    ) -> EventData<PlayerJoinEvent> {
+    async fn handle(&self, _server: Server, event: EventRef<'_, PlayerJoinEvent>) {
+        let Ok(event) = event.get() else {
+            tracing::error!("Could not read the player join event");
+            return;
+        };
         update_player_permissions(Arc::clone(&self.plugin_data), vec![&event.player]);
-
-        event
     }
 }

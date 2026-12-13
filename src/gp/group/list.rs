@@ -2,12 +2,12 @@
 
 use std::sync::{Arc, RwLock};
 
+use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     commands::CommandHandler,
     server::Server,
 };
-use pumpkin_text_parser::parse_message;
 
 use crate::{config::PluginConfig, data::PluginData};
 
@@ -28,7 +28,7 @@ pub struct ListGroupsCommandHandler {
 }
 
 impl CommandHandler for ListGroupsCommandHandler {
-    fn handle(
+    async fn handle(
         &self,
         sender: CommandSender,
         _server: Server,

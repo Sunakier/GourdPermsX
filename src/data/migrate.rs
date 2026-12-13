@@ -3,14 +3,9 @@
 use redb::{
     Database, ReadableDatabase, ReadableTable, TableDefinition, TableHandle, WriteTransaction,
 };
-use serde::{Serialize, de::DeserializeOwned};
-use std::fmt::Debug;
 use tracing::warn;
 
-use crate::data::{
-    Group, Meta, Player,
-    wrapper::{Bincode, LegacyBincode},
-};
+use crate::data::{Group, Meta, Player, wrapper::LegacyBincode};
 
 pub const CURRENT_VERSION: u32 = 2;
 
@@ -57,37 +52,12 @@ pub fn run(db: &Database) -> Result<(), Box<dyn std::error::Error>> {
             for step in v..CURRENT_VERSION {
                 match step {
                     1 => v1_to_v2(&txn)?,
-                    // others will likely just use rewrite()
                     _ => unreachable!("missing migration from v{step}"),
                 }
             }
             set_version(&txn, CURRENT_VERSION)?;
             txn.commit()?; // all steps apply together or not at all
         }
-    }
-    Ok(())
-}
-
-fn rewrite<Old, New>(
-    txn: &WriteTransaction,
-    name: &'static str,
-    conv: impl Fn(Old) -> New,
-) -> Result<(), redb::Error>
-where
-    Old: Debug + Serialize + DeserializeOwned + 'static,
-    New: Debug + Serialize + DeserializeOwned + 'static,
-{
-    let old: TableDefinition<&str, Bincode<Old>> = TableDefinition::new(name);
-    let rows: Vec<(String, Old)> = {
-        let t = txn.open_table(old)?;
-        t.iter()?
-            .map(|r| r.map(|(k, v)| (k.value().to_string(), v.value())))
-            .collect::<Result<_, _>>()?
-    };
-    let new: TableDefinition<&str, Bincode<New>> = TableDefinition::new(name);
-    let mut t = txn.open_table(new)?;
-    for (k, v) in rows {
-        t.insert(k.as_str(), conv(v))?;
     }
     Ok(())
 }

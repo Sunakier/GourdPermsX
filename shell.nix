@@ -6,7 +6,7 @@ let
     overlays = [ (import <rust-overlay>) ];
   };
   rust = overlaidPkgs.rust-bin.stable.latest.default.override {
-    targets = [ "wasm32-wasip2" ];
+    targets = [ "wasm32-wasip3" ];
   };
 in
 overlaidPkgs.mkShell {

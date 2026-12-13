@@ -5,6 +5,7 @@ use std::{
     sync::{Arc, RwLock},
 };
 
+use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, Number, StringType},
@@ -12,7 +13,6 @@ use pumpkin_plugin_api::{
     server::Server,
     text::TextComponent,
 };
-use pumpkin_text_parser::parse_message;
 
 use crate::{
     config::PluginConfig,
@@ -48,7 +48,7 @@ pub struct CreateGroupCommandHandler {
 }
 
 impl CommandHandler for CreateGroupCommandHandler {
-    fn handle(
+    async fn handle(
         &self,
         sender: CommandSender,
         _server: Server,
