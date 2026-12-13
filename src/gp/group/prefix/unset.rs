@@ -2,16 +2,16 @@
 
 use std::sync::{Arc, RwLock};
 
-use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::Arg,
     commands::CommandHandler,
     server::{Player, Server},
-    text::TextComponent,
 };
 
-use crate::{config::PluginConfig, data::PluginData, utils::update_player_permissions};
+use crate::{
+    config::PluginConfig, data::PluginData, language::Language, utils::update_player_permissions,
+};
 
 // /gp group prefix unset
 pub fn unset_cmd(
@@ -36,22 +36,16 @@ impl CommandHandler for UnsetPrefixCommandHandler {
         server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let lang = Language::for_sender(&sender, &self.plugin_config);
         let group = args.get_value("group_name");
 
         match group {
             Arg::Simple(group_str) => {
-                let plugin_config = self.plugin_config.read().unwrap();
-                let brand = plugin_config.color.brand.clone();
-                let primary = plugin_config.color.primary.clone();
-                let secondary = plugin_config.color.secondary.clone();
-
                 if let Some(mut group) = self.plugin_data.get_group(&group_str) {
                     group.unset_prefix();
 
-                    sender.send_message(parse_message(&format!(
-                        "&f[&{brand}GourdPerms&f]&{primary} Unset prefix on group &{secondary}{}&{primary}.",
-                        group_str
-                    )));
+                    sender
+                        .send_message(lang.message("group.prefix.unset", &[("group", &group_str)]));
 
                     self.plugin_data
                         .save_group(&group_str, &group)
@@ -66,13 +60,9 @@ impl CommandHandler for UnsetPrefixCommandHandler {
                     return Ok(1);
                 }
 
-                Err(CommandError::CommandFailed(TextComponent::text(
-                    "Invalid group.",
-                )))
+                Err(lang.error("error.invalid_group"))
             }
-            _ => Err(CommandError::CommandFailed(TextComponent::text(
-                "Invalid arguments.",
-            ))),
+            _ => Err(lang.error("error.invalid_arguments")),
         }
     }
 }

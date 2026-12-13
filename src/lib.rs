@@ -1,7 +1,10 @@
 // lib.rs
 
 #![allow(non_snake_case)]
-use std::sync::{Arc, RwLock};
+use std::{
+    path::Path,
+    sync::{Arc, RwLock},
+};
 
 use pumpkin_plugin_api::{
     Context, Plugin, PluginMetadata,
@@ -20,6 +23,7 @@ mod config;
 mod data;
 mod events;
 mod gp;
+mod language;
 mod text;
 mod utils;
 
@@ -44,18 +48,15 @@ impl Plugin for PermsPlugin {
     async fn on_load(&self, context: Context) -> pumpkin_plugin_api::Result<()> {
         info!("GourdPerms for PumpkinMC loaded.");
 
-        let config_arc = Arc::new(RwLock::new(PluginConfig::new(
-            "plugins/data/GourdPerms/config.toml".to_string(),
-        )));
-
-        {
-            let mut config = config_arc.write().unwrap();
-            config.config_path = format!("{}/config.toml", context.get_data_folder());
-            if std::path::Path::new(&config.config_path).exists() {
-                config.read_and_update();
-            }
-            config.write();
+        let folder = context.get_data_folder();
+        let lang_dir = Path::new(&folder).join("lang");
+        language::install(&lang_dir)?;
+        let mut config = PluginConfig::new(format!("{folder}/config.toml"));
+        if Path::new(&config.config_path).exists() {
+            config.read_and_update();
         }
+        config.write();
+        let config_arc = Arc::new(RwLock::new(config));
 
         let data = Arc::new(PluginData::new(&context).expect("Failed to load plugin data."));
 
@@ -78,14 +79,14 @@ impl Plugin for PermsPlugin {
 
         context.register_permission(&Permission {
             node: "GourdPerms:admin".into(),
-            description: "Access to /gp command.".into(),
+            description: language::english("permission.description"),
             default: PermissionDefault::Op(PermissionLevel::Four),
             children: Vec::new(),
         })?;
 
         context
             .register_command(
-                gp::gp_cmd(Arc::clone(&data), Arc::clone(&config_arc)),
+                gp::gp_cmd(data, config_arc, lang_dir),
                 "GourdPerms:admin".into(),
             )
             .await;

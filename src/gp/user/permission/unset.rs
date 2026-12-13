@@ -2,16 +2,14 @@
 
 use std::sync::{Arc, RwLock};
 
-use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
     commands::CommandHandler,
     server::Server,
-    text::TextComponent,
 };
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, language::Language};
 
 // /gp user permission unset
 pub fn unset_cmd(
@@ -43,42 +41,33 @@ impl CommandHandler for UnsetPermissionCommandHandler {
         _server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let lang = Language::for_sender(&sender, &self.plugin_config);
         let players = args.get_value("players");
         let node = args.get_value("node");
 
         match (players, node) {
             (Arg::Players(players), Arg::Simple(node)) => {
-                let plugin_config = self.plugin_config.read().unwrap();
-                let brand = plugin_config.color.brand.clone();
-                let primary = plugin_config.color.primary.clone();
-                let secondary = plugin_config.color.secondary.clone();
-
                 for player in players {
                     let uid = player.get_id().to_string();
                     if let Some(mut player_data) = self.plugin_data.get_player(&uid) {
                         player.unset_permission(&node);
                         player_data.unset_permission(&node);
-                        sender.send_message(parse_message(&format!(
-                            "&f[&{brand}GourdPerms&f]&{primary} Unset permission &{secondary}{}&{primary} on player &{secondary}{}&{primary}.",
-                            node,
-                            player.get_name(),
-                        )));
+                        sender.send_message(lang.message(
+                            "user.permission.unset",
+                            &[("node", &node), ("player", &player.get_name())],
+                        ));
 
                         self.plugin_data
                             .save_player(&uid, &player_data)
                             .expect("failed to save player data");
                     } else {
-                        return Err(CommandError::CommandFailed(TextComponent::text(
-                            "Failed to unset permission.",
-                        )));
+                        return Err(lang.error("user.permission.unset_failed"));
                     }
                 }
 
                 Ok(1)
             }
-            _ => Err(CommandError::CommandFailed(TextComponent::text(
-                "Invalid arguments.",
-            ))),
+            _ => Err(lang.error("error.invalid_arguments")),
         }
     }
 }

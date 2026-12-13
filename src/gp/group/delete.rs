@@ -2,16 +2,16 @@
 
 use std::sync::{Arc, RwLock};
 
-use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
     commands::CommandHandler,
     server::{Player, Server},
-    text::TextComponent,
 };
 
-use crate::{config::PluginConfig, data::PluginData, utils::update_player_permissions};
+use crate::{
+    config::PluginConfig, data::PluginData, language::Language, utils::update_player_permissions,
+};
 
 // /gp group delete
 pub fn delete_cmd(
@@ -42,15 +42,11 @@ impl CommandHandler for DeleteGroupCommandHandler {
         server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let lang = Language::for_sender(&sender, &self.plugin_config);
         let group_name_value = args.get_value("group_name");
 
         match group_name_value {
             Arg::Simple(group_name) => {
-                let plugin_config = self.plugin_config.read().unwrap();
-                let brand = plugin_config.color.brand.clone();
-                let primary = plugin_config.color.primary.clone();
-                let secondary = plugin_config.color.secondary.clone();
-
                 if self
                     .plugin_data
                     .remove_group(&group_name)
@@ -68,12 +64,9 @@ impl CommandHandler for DeleteGroupCommandHandler {
                         }
                     }
 
-                    sender.send_message(parse_message(&format!(
-                        "&f[&{brand}GourdPerms&f]&{primary} Successfully deleted group &{secondary}{}&{primary}.",
-                        group_name
-                    )));
+                    sender.send_message(lang.message("group.delete", &[("group", &group_name)]));
                 } else {
-                    sender.send_message(TextComponent::text("Group doesn't exist!"));
+                    sender.send_message(lang.message("group.missing", &[]));
                 }
 
                 // update permission for all online players in group
@@ -84,9 +77,7 @@ impl CommandHandler for DeleteGroupCommandHandler {
 
                 Ok(1)
             }
-            _ => Err(CommandError::CommandFailed(TextComponent::text(
-                "Invalid arguments.",
-            ))),
+            _ => Err(lang.error("error.invalid_arguments")),
         }
     }
 }

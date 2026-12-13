@@ -2,14 +2,13 @@
 
 use std::sync::{Arc, RwLock};
 
-use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     commands::CommandHandler,
     server::Server,
 };
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, language::Language};
 
 // /gp group list
 pub fn list_cmd(
@@ -34,21 +33,20 @@ impl CommandHandler for ListGroupsCommandHandler {
         _server: Server,
         _args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
-        let plugin_config = self.plugin_config.read().unwrap();
-        let brand = plugin_config.color.brand.clone();
-        let primary = plugin_config.color.primary.clone();
-        let secondary = plugin_config.color.secondary.clone();
-
+        let lang = Language::for_sender(&sender, &self.plugin_config);
         let mut groups = self.plugin_data.get_all_groups().unwrap_or_default();
         groups.sort_by_key(|a| a.weight);
 
-        let mut message = parse_message(&format!("&f[&{brand}GourdPerms&f]&{primary} All groups:"));
+        let mut message = lang.message("group.list", &[]);
 
         for group in groups {
-            message = message.add_child(parse_message(&format!(
-                "\n&{secondary}{}&{primary}: weight of &{secondary}{}",
-                group.name, group.weight
-            )));
+            message = message.add_child(lang.message(
+                "group.list.entry",
+                &[
+                    ("group", &group.name),
+                    ("weight", &group.weight.to_string()),
+                ],
+            ));
         }
 
         sender.send_message(message);

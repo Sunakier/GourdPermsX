@@ -2,16 +2,16 @@
 
 use std::sync::{Arc, RwLock};
 
-use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
     commands::CommandHandler,
     server::{Player, Server},
-    text::TextComponent,
 };
 
-use crate::{config::PluginConfig, data::PluginData, utils::update_player_permissions};
+use crate::{
+    config::PluginConfig, data::PluginData, language::Language, utils::update_player_permissions,
+};
 
 // /gp group prefix set
 pub fn set_cmd(
@@ -43,23 +43,19 @@ impl CommandHandler for SetPrefixCommandHandler {
         server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let lang = Language::for_sender(&sender, &self.plugin_config);
         let group = args.get_value("group_name");
         let prefix = args.get_value("prefix");
 
         match (group, prefix) {
             (Arg::Simple(group_str), Arg::Simple(prefix)) => {
-                let plugin_config = self.plugin_config.read().unwrap();
-                let brand = plugin_config.color.brand.clone();
-                let primary = plugin_config.color.primary.clone();
-                let secondary = plugin_config.color.secondary.clone();
-
                 if let Some(mut group) = self.plugin_data.get_group(&group_str) {
                     group.set_prefix(&prefix);
 
-                    sender.send_message(parse_message(&format!(
-                        "&f[&{brand}GourdPerms&f]&{primary} Set prefix on group &{secondary}{}&{primary} to {}&{primary}.",
-                        group_str, prefix
-                    )));
+                    sender.send_message(lang.message(
+                        "group.prefix.set",
+                        &[("group", &group_str), ("prefix", &prefix)],
+                    ));
 
                     self.plugin_data
                         .save_group(&group_str, &group)
@@ -74,13 +70,9 @@ impl CommandHandler for SetPrefixCommandHandler {
                     return Ok(1);
                 }
 
-                Err(CommandError::CommandFailed(TextComponent::text(
-                    "Invalid group.",
-                )))
+                Err(lang.error("error.invalid_group"))
             }
-            _ => Err(CommandError::CommandFailed(TextComponent::text(
-                "Invalid arguments.",
-            ))),
+            _ => Err(lang.error("error.invalid_arguments")),
         }
     }
 }

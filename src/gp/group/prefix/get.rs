@@ -2,16 +2,14 @@
 
 use std::sync::{Arc, RwLock};
 
-use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::Arg,
     commands::CommandHandler,
     server::Server,
-    text::TextComponent,
 };
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, language::Language, text::parse_message};
 
 // /gp group prefix get
 pub fn get_cmd(
@@ -36,40 +34,26 @@ impl CommandHandler for GetPrefixCommandHandler {
         _server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let lang = Language::for_sender(&sender, &self.plugin_config);
         let group_value = args.get_value("group_name");
 
         match group_value {
             Arg::Simple(group) => {
-                let plugin_config = self.plugin_config.read().unwrap();
-                let brand = plugin_config.color.brand.clone();
-                let primary = plugin_config.color.primary.clone();
-                let secondary = plugin_config.color.secondary.clone();
-
                 if let Some(group_data) = self.plugin_data.get_group(&group) {
-                    let mut message = parse_message(&format!(
-                        "&f[&{brand}GourdPerms&f] Group &{secondary}{}&{primary} Prefix: ",
-                        group
-                    ));
-
-                    let prefix = match group_data.meta.prefix {
-                        Some(prefix) => prefix,
-                        None => "&cPrefix not set.".to_string(),
-                    };
-
-                    message = message.add_child(parse_message(&prefix));
-
-                    sender.send_message(message);
+                    let message = lang.message("group.prefix.get", &[("group", &group)]);
+                    let prefix = group_data
+                        .meta
+                        .prefix
+                        .as_deref()
+                        .map_or_else(|| lang.message("prefix.not_set", &[]), parse_message);
+                    sender.send_message(message.add_child(prefix));
 
                     return Ok(1);
                 }
 
-                Err(CommandError::CommandFailed(TextComponent::text(
-                    "Invalid group.",
-                )))
+                Err(lang.error("error.invalid_group"))
             }
-            _ => Err(CommandError::CommandFailed(TextComponent::text(
-                "Invalid arguments.",
-            ))),
+            _ => Err(lang.error("error.invalid_arguments")),
         }
     }
 }

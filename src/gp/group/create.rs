@@ -5,18 +5,17 @@ use std::{
     sync::{Arc, RwLock},
 };
 
-use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, Number, StringType},
     commands::CommandHandler,
     server::Server,
-    text::TextComponent,
 };
 
 use crate::{
     config::PluginConfig,
     data::{Group, Meta, PluginData},
+    language::Language,
 };
 
 // /gp group create
@@ -54,6 +53,7 @@ impl CommandHandler for CreateGroupCommandHandler {
         _server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let lang = Language::for_sender(&sender, &self.plugin_config);
         let group_name_value = args.get_value("group_name");
         let weight_value = args.get_value("weight");
 
@@ -62,16 +62,11 @@ impl CommandHandler for CreateGroupCommandHandler {
                 if let Ok(weight) = maybe_weight
                     && let Number::Int32(weight) = weight
                 {
-                    let plugin_config = self.plugin_config.read().unwrap();
-                    let brand = plugin_config.color.brand.clone();
-                    let primary = plugin_config.color.primary.clone();
-                    let secondary = plugin_config.color.secondary.clone();
-
                     if self.plugin_data.get_group(&group_name).is_none() {
-                        sender.send_message(parse_message(&format!(
-                            "&f[&{brand}GourdPerms&f]&{primary} Successfully created group &{secondary}{}&{primary} with a weight of &{secondary}{}&{primary}.",
-                            group_name, weight
-                        )));
+                        sender.send_message(lang.message(
+                            "group.create",
+                            &[("group", &group_name), ("weight", &weight.to_string())],
+                        ));
 
                         self.plugin_data
                             .save_group(
@@ -86,19 +81,15 @@ impl CommandHandler for CreateGroupCommandHandler {
                             )
                             .expect("failed to save group");
                     } else {
-                        sender.send_message(TextComponent::text("Group already exists!"));
+                        sender.send_message(lang.message("group.exists", &[]));
                     }
 
                     return Ok(1);
                 }
 
-                Err(CommandError::CommandFailed(TextComponent::text(
-                    "Invalid weight.",
-                )))
+                Err(lang.error("error.invalid_weight"))
             }
-            _ => Err(CommandError::CommandFailed(TextComponent::text(
-                "Invalid arguments.",
-            ))),
+            _ => Err(lang.error("error.invalid_arguments")),
         }
     }
 }

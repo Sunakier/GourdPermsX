@@ -17,7 +17,8 @@ If you notice player's permissions haven't updated after a group is deleted or a
 The Pumpkin plugin API currently doesn't have a way to easily clear all existing permissions from a player to do a "refresh", so just restart the server when this happens.
 
 ## Commands
-`/gp` 
+`/gp`
+* `reload` - reloads language files. Requires `GourdPerms:admin`.
 * `user` {user}
 	* `permission`
 		* `set` {node} {value} - sets a permission node on a player to `true` or `false`.
@@ -57,6 +58,26 @@ The Pumpkin plugin API currently doesn't have a way to easily clear all existing
 
 ## Configuration
 Configuration is done through the `config.toml` file in the `plugins/data/GourdPerms/` directory. A server restart is required for configuration changes to take place.
+
+## Languages
+
+GourdPerms uses Pumpkin's i18n API. Each command reply follows the sender's current client language, including when the command targets another player. Players can switch languages without reconnecting. The console uses English.
+
+On startup, GourdPerms scans `plugins/data/GourdPerms/lang/*.json` and creates missing [English](assets/lang/en_us.json) and [Simplified Chinese](assets/lang/zh_cn.json) files. It preserves existing files.
+
+To add a language, copy `en_us.json` into the same directory under a new locale name, translate the values and run `/gp reload`. Use `gp reload` in the console. No rebuild or restart is required. A partial translation works too. For example, `ja_jp.json` can contain just these entries.
+
+```json
+{
+  "group.list": "&{primary}グループ一覧",
+  "group.delete": "&{primary}グループ &{secondary}{group}&{primary} を削除しました。"
+}
+```
+
+- Use a flat JSON object with string values. Keep the message keys and named placeholders such as `{group}`, `{player}`, `{node}` and `{count}`. The colors `&{brand}`, `&{primary}` and `&{secondary}` come from `config.toml`.
+- Each key falls back independently. For example, `fr-CA` tries `fr_ca.json`, `fr.json`, `en_us.json` and finally bundled English. Locale names ignore case and treat hyphens and underscores alike.
+- Reload picks up added, edited and removed files and keys. If a file is unreadable, contains invalid JSON or duplicate keys, conflicts with another locale name, or exceeds the limits, the previous translations stay active. The server log identifies the problem. The limits are 256 packs, 256 KiB per file and 8 MiB total.
+- Reload only affects translations. Chat templates, player messages, group names, prefixes and suffixes remain under the server's control. Pumpkin registers a single English command and permission description at startup. Changes to those two descriptions require a restart.
 
 ## Permissions
 * `GourdPerms:admin` - access to all `/gp` commands.

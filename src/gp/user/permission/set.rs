@@ -2,16 +2,14 @@
 
 use std::sync::{Arc, RwLock};
 
-use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
     commands::CommandHandler,
     server::Server,
-    text::TextComponent,
 };
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, language::Language};
 
 // /gp user permission set
 pub fn set_cmd(
@@ -45,51 +43,42 @@ impl CommandHandler for SetPermissionCommandHandler {
         _server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let lang = Language::for_sender(&sender, &self.plugin_config);
         let players = args.get_value("players");
         let node = args.get_value("node");
         let value = args.get_value("value");
 
         match (players, node, value) {
             (Arg::Players(players), Arg::Simple(node), Arg::Bool(value)) => {
-                let plugin_config = self.plugin_config.read().unwrap();
-                let brand = plugin_config.color.brand.clone();
-                let primary = plugin_config.color.primary.clone();
-                let secondary = plugin_config.color.secondary.clone();
-
                 for player in players {
                     let uid = player.get_id().to_string();
                     if let Some(mut player_data) = self.plugin_data.get_player(&uid) {
                         player.set_permission(&node, value);
                         player_data.set_permission(&node, value);
 
-                        let value_color = match value {
-                            true => "a",
-                            false => "c",
-                        };
-
-                        sender.send_message(parse_message(&format!(
-                            "&f[&{brand}GourdPerms&f]&{primary} Set permission &{secondary}{}&{primary} on player &{secondary}{}&{primary} to &{value_color}{}&{primary}.",
-                            node,
-                            player.get_name(),
-                            value
-                        )));
+                        sender.send_message(lang.message(
+                            "user.permission.set",
+                            &[
+                                ("node", &node),
+                                ("player", &player.get_name()),
+                                ("value", &lang.permission_value(value)),
+                            ],
+                        ));
 
                         self.plugin_data
                             .save_player(&uid, &player_data)
                             .expect("failed to save player data");
                     } else {
-                        return Err(CommandError::CommandFailed(TextComponent::text(&format!(
-                            "Failed to set permission for: {}",
-                            player.get_name()
-                        ))));
+                        return Err(lang.error_with(
+                            "user.permission.set_failed",
+                            &[("player", &player.get_name())],
+                        ));
                     }
                 }
 
                 Ok(1)
             }
-            _ => Err(CommandError::CommandFailed(TextComponent::text(
-                "Invalid arguments.",
-            ))),
+            _ => Err(lang.error("error.invalid_arguments")),
         }
     }
 }

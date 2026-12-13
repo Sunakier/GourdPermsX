@@ -2,16 +2,14 @@
 
 use std::sync::{Arc, RwLock};
 
-use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::Arg,
     commands::CommandHandler,
     server::Server,
-    text::TextComponent,
 };
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, language::Language};
 
 // /gp group permission list
 pub fn list_cmd(
@@ -36,31 +34,19 @@ impl CommandHandler for ListPermissionsCommandHandler {
         _server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let lang = Language::for_sender(&sender, &self.plugin_config);
         let group_value = args.get_value("group_name");
 
         match group_value {
             Arg::Simple(group) => {
-                let plugin_config = self.plugin_config.read().unwrap();
-                let brand = plugin_config.color.brand.clone();
-                let primary = plugin_config.color.primary.clone();
-                let secondary = plugin_config.color.secondary.clone();
-
                 if let Some(group_data) = self.plugin_data.get_group(&group) {
-                    let mut message = parse_message(&format!(
-                        "&f[&{brand}GourdPerms&f] Group &{secondary}{}&{primary} Permissions:",
-                        group
-                    ));
+                    let mut message = lang.message("group.permission.list", &[("group", &group)]);
 
                     for (node, value) in group_data.permissions.iter() {
-                        let value_color = match value {
-                            true => "a",
-                            false => "c",
-                        };
-
-                        message = message.add_child(parse_message(&format!(
-                            "\n&{secondary}{}&{primary}: &{value_color}{}",
-                            node, value
-                        )));
+                        message = message.add_child(lang.message(
+                            "permission.entry",
+                            &[("node", node), ("value", &lang.permission_value(*value))],
+                        ));
                     }
 
                     sender.send_message(message);
@@ -68,13 +54,9 @@ impl CommandHandler for ListPermissionsCommandHandler {
                     return Ok(1);
                 }
 
-                Err(CommandError::CommandFailed(TextComponent::text(
-                    "Invalid group.",
-                )))
+                Err(lang.error("error.invalid_group"))
             }
-            _ => Err(CommandError::CommandFailed(TextComponent::text(
-                "Invalid arguments.",
-            ))),
+            _ => Err(lang.error("error.invalid_arguments")),
         }
     }
 }

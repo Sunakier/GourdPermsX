@@ -2,16 +2,14 @@
 
 use std::sync::{Arc, RwLock};
 
-use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
     commands::CommandHandler,
     server::Server,
-    text::TextComponent,
 };
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, language::Language};
 
 // /gp user prefix set
 pub fn set_cmd(
@@ -43,25 +41,21 @@ impl CommandHandler for SetPrefixCommandHandler {
         _server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let lang = Language::for_sender(&sender, &self.plugin_config);
         let players = args.get_value("players");
         let prefix = args.get_value("prefix");
 
         match (players, prefix) {
             (Arg::Players(players), Arg::Simple(prefix)) => {
-                let plugin_config = self.plugin_config.read().unwrap();
-                let brand = plugin_config.color.brand.clone();
-                let primary = plugin_config.color.primary.clone();
-                let secondary = plugin_config.color.secondary.clone();
-
                 for player in players {
                     let uid = player.get_id().to_string();
                     if let Some(mut player_data) = self.plugin_data.get_player(&uid) {
                         player_data.set_prefix(&prefix);
 
-                        sender.send_message(parse_message(&format!(
-                            "&f[&{brand}GourdPerms&f]&{primary} Set prefix on player &{secondary}{}&{primary} to {}&{primary}.",
-                            player.get_name(), prefix
-                        )));
+                        sender.send_message(lang.message(
+                            "user.prefix.set",
+                            &[("player", &player.get_name()), ("prefix", &prefix)],
+                        ));
 
                         self.plugin_data
                             .save_player(&uid, &player_data)
@@ -71,9 +65,7 @@ impl CommandHandler for SetPrefixCommandHandler {
 
                 Ok(1)
             }
-            _ => Err(CommandError::CommandFailed(TextComponent::text(
-                "Invalid arguments.",
-            ))),
+            _ => Err(lang.error("error.invalid_arguments")),
         }
     }
 }

@@ -2,16 +2,14 @@
 
 use std::sync::{Arc, RwLock};
 
-use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, StringType},
     commands::CommandHandler,
     server::Server,
-    text::TextComponent,
 };
 
-use crate::{config::PluginConfig, data::PluginData};
+use crate::{config::PluginConfig, data::PluginData, language::Language};
 
 // /lp group permission check
 pub fn check_cmd(
@@ -44,40 +42,28 @@ impl CommandHandler for CheckGroupPermissionCommandHandler {
         _server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let lang = Language::for_sender(&sender, &self.plugin_config);
         let group_arg = args.get_value("group_name");
         let node = args.get_value("node");
 
         match (group_arg, node) {
             (Arg::Simple(group_str), Arg::Simple(node)) => {
-                let plugin_config = self.plugin_config.read().unwrap();
-                let brand = plugin_config.color.brand.clone();
-                let primary = plugin_config.color.primary.clone();
-                let secondary = plugin_config.color.secondary.clone();
-
                 match self.plugin_data.get_group(&group_str) {
                     Some(group) => {
-                        let result = match group.has_permission_set(&node) {
-                            Some(true) => "set to &atrue",
-                            Some(false) => "set to &cfalse",
-                            None => "&7not set",
-                        };
+                        let status = lang.permission_status(group.has_permission_set(&node));
 
-                        sender.send_message(parse_message(&format!(
-                            "&f[&{brand}GourdPerms&f]&{primary} Permission &{secondary}{}&{primary} on group &{secondary}{}&{primary} is {}&{primary}.",
-                            node, group_str, result
-                        )));
+                        sender.send_message(lang.message(
+                            "group.permission.check",
+                            &[("node", &node), ("group", &group_str), ("status", &status)],
+                        ));
                     }
                     None => {
-                        return Err(CommandError::CommandFailed(TextComponent::text(
-                            "Invalid group.",
-                        )));
+                        return Err(lang.error("error.invalid_group"));
                     }
                 }
             }
             _ => {
-                return Err(CommandError::CommandFailed(TextComponent::text(
-                    "Invalid arguments.",
-                )));
+                return Err(lang.error("error.invalid_arguments"));
             }
         }
 

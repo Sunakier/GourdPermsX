@@ -14,7 +14,7 @@ pub struct PluginConfig {
     pub chat: ChatConfig,
 }
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ColorConfig {
     pub brand: String,
     pub primary: String,

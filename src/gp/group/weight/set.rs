@@ -2,16 +2,16 @@
 
 use std::sync::{Arc, RwLock};
 
-use crate::text::parse_message;
 use pumpkin_plugin_api::{
     command::{CommandError, CommandNode, CommandSender, ConsumedArgs},
     command_wit::{Arg, ArgumentType, Number},
     commands::CommandHandler,
     server::{Player, Server},
-    text::TextComponent,
 };
 
-use crate::{config::PluginConfig, data::PluginData, utils::update_player_permissions};
+use crate::{
+    config::PluginConfig, data::PluginData, language::Language, utils::update_player_permissions,
+};
 
 // /gp group weight set
 pub fn set_cmd(
@@ -43,6 +43,7 @@ impl CommandHandler for SetGroupWeightCommandHandler {
         server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
+        let lang = Language::for_sender(&sender, &self.plugin_config);
         let group = args.get_value("group_name");
         let weight = args.get_value("weight");
 
@@ -51,11 +52,6 @@ impl CommandHandler for SetGroupWeightCommandHandler {
                 if let Ok(weight) = weight {
                     match weight {
                         Number::Int32(num) => {
-                            let plugin_config = self.plugin_config.read().unwrap();
-                            let brand = plugin_config.color.brand.clone();
-                            let primary = plugin_config.color.primary.clone();
-                            let secondary = plugin_config.color.secondary.clone();
-
                             if let Some(mut group) = self.plugin_data.get_group(&group_str) {
                                 group.set_weight(num as u16);
                                 self.plugin_data
@@ -67,32 +63,24 @@ impl CommandHandler for SetGroupWeightCommandHandler {
                                     server.get_all_players().iter().collect::<Vec<&Player>>(),
                                 );
 
-                                sender.send_message(parse_message(&format!(
-                                    "&f[&{brand}GourdPerms&f]&{primary} Set weight on group &{secondary}{}&{primary} to &a{}&{primary}.",
-                                    group_str, num
-                                )));
+                                sender.send_message(lang.message(
+                                    "group.weight.set",
+                                    &[("group", &group_str), ("weight", &num.to_string())],
+                                ));
 
                                 Ok(1)
                             } else {
-                                Err(CommandError::CommandFailed(TextComponent::text(&format!(
-                                    "Failed to get group '{}'",
-                                    group_str
-                                ))))
+                                Err(lang
+                                    .error_with("group.lookup_failed", &[("group", &group_str)]))
                             }
                         }
-                        _ => Err(CommandError::CommandFailed(TextComponent::text(
-                            "Num was not an Int32.",
-                        ))),
+                        _ => Err(lang.error("group.weight.not_integer")),
                     }
                 } else {
-                    Err(CommandError::CommandFailed(TextComponent::text(
-                        "Failed to get weight. Make sure it is between 0-255.",
-                    )))
+                    Err(lang.error("group.weight.out_of_range"))
                 }
             }
-            _ => Err(CommandError::CommandFailed(TextComponent::text(
-                "Invalid arguments.",
-            ))),
+            _ => Err(lang.error("error.invalid_arguments")),
         }
     }
 }
