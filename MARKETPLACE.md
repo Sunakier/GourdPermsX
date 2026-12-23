@@ -2,7 +2,7 @@
 
 本文记录把 GourdPermsX 发布到 Pumpkin Market 的准备情况和操作顺序。
 
-当前本地独立分支是 `codex/gourdpermsx`。Git `origin` 仍指向原作者仓库，推送前应添加并切换到你自己的 fork remote。
+当前独立主线是 `main`。Git `origin` 指向 `Sunakier/GourdPermsX`，原作者仓库保留为 `upstream`。
 
 ## 原项目条目参考
 
