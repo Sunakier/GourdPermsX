@@ -84,7 +84,7 @@ fn read(dir: &Path, startup: bool) -> Result<Tables, String> {
             }
             Err(error) => return Err(format!("{}: {error}", path.display())),
         };
-        // Only publish keys understood by this version of GourdPerms.
+        // Only publish keys understood by this version of GourdPermsX.
         messages.retain(|key, _| tables[DEFAULT].contains_key(key));
         if locale == DEFAULT {
             tables.entry(locale.clone()).or_default().extend(messages);
@@ -140,7 +140,7 @@ fn publish(tables: Tables) -> Result<usize, String> {
     let mut active = ACTIVE
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
-    i18n::load_translations("gourdperms", &json, Locale::EnUs);
+    i18n::load_translations("gourdpermsx", &json, Locale::EnUs);
     *active = index;
     Ok(active.len())
 }
@@ -158,7 +158,7 @@ fn translate(locale: &str, key: &str) -> String {
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     match resolve(&active, locale, key) {
-        Some(slot) => i18n::translate(&format!("gourdperms:{slot}"), Locale::EnUs),
+        Some(slot) => i18n::translate(&format!("gourdpermsx:{slot}"), Locale::EnUs),
         None => key.to_owned(),
     }
 }

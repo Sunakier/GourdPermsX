@@ -15,7 +15,7 @@ use crate::{config::PluginConfig, language::Language};
 pub fn check_cmd(plugin_config: Arc<RwLock<PluginConfig>>) -> CommandNode {
     let mut check_cmd = CommandNode::literal("check");
 
-    let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable))
+    let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::SingleWord))
         .execute(CheckPermissionCommandHandler { plugin_config });
 
     check_cmd = check_cmd.then(arg1);
@@ -35,6 +35,8 @@ impl CommandHandler for CheckPermissionCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.user.permission")
+            .await?;
         let players = args.get_value("players");
         let node = args.get_value("node");
 
@@ -48,7 +50,7 @@ impl CommandHandler for CheckPermissionCommandHandler {
                             ("player", &player.get_name()),
                             (
                                 "status",
-                                &lang.permission_status(player.has_permission_set(&node)),
+                                &lang.permission_value(player.has_permission(node.clone()).await),
                             ),
                         ],
                     ));

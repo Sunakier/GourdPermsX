@@ -17,12 +17,11 @@ pub fn unset_cmd(
     plugin_config: Arc<RwLock<PluginConfig>>,
 ) -> CommandNode {
     let mut unset_cmd = CommandNode::literal("unset");
-    let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable)).execute(
-        UnsetPermissionCommandHandler {
+    let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::SingleWord))
+        .execute(UnsetPermissionCommandHandler {
             plugin_data,
             plugin_config,
-        },
-    );
+        });
 
     unset_cmd = unset_cmd.then(arg1);
 
@@ -38,10 +37,12 @@ impl CommandHandler for UnsetPermissionCommandHandler {
     async fn handle(
         &self,
         sender: CommandSender,
-        _server: Server,
+        server: Server,
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.user.permission")
+            .await?;
         let players = args.get_value("players");
         let node = args.get_value("node");
 
@@ -60,6 +61,12 @@ impl CommandHandler for UnsetPermissionCommandHandler {
                         self.plugin_data
                             .save_player(&uid, &player_data)
                             .expect("failed to save player data");
+
+                        crate::utils::update_player_permissions(
+                            Arc::clone(&self.plugin_data),
+                            server.get_all_players().iter().collect(),
+                        )
+                        .await;
                     } else {
                         return Err(lang.error("user.permission.unset_failed"));
                     }

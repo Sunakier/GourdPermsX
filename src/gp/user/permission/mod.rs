@@ -21,6 +21,22 @@ pub fn permission_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));
+    permission_cmd = permission_cmd.then(set::set_temp_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    permission_cmd = permission_cmd.then(set::set_context_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    permission_cmd = permission_cmd.then(set::set_wildcard_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    permission_cmd = permission_cmd.then(set::set_context_raw_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
     permission_cmd = permission_cmd.then(unset::unset_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),

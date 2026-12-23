@@ -37,6 +37,7 @@ impl CommandHandler for UnsetsuffixCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.group").await?;
         let group = args.get_value("group_name");
 
         match group {
@@ -55,7 +56,8 @@ impl CommandHandler for UnsetsuffixCommandHandler {
                     update_player_permissions(
                         Arc::clone(&self.plugin_data),
                         server.get_all_players().iter().collect::<Vec<&Player>>(),
-                    );
+                    )
+                    .await;
 
                     return Ok(1);
                 }

@@ -35,6 +35,7 @@ impl CommandHandler for GetPrefixCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.user.meta").await?;
         let players = args.get_value("players");
 
         match players {

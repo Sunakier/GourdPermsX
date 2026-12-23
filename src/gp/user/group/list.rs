@@ -35,10 +35,14 @@ impl CommandHandler for PlayerGroupListCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.user.group").await?;
         let players_value = args.get_value("players");
 
         match players_value {
             Arg::Players(players) => {
+                if players.is_empty() {
+                    return Err(lang.error("user.data_failed"));
+                }
                 if players.len() > 1 {
                     return Err(lang.error("user.group.single_player"));
                 }

@@ -35,10 +35,15 @@ impl CommandHandler for ListPermissionsCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.user.permission")
+            .await?;
         let players_value = args.get_value("players");
 
         match players_value {
             Arg::Players(players) => {
+                if players.is_empty() {
+                    return Err(lang.error("user.data_failed"));
+                }
                 if players.len() > 1 {
                     return Err(lang.error("user.permission.single_player"));
                 }
@@ -56,6 +61,15 @@ impl CommandHandler for ListPermissionsCommandHandler {
                         message = message.add_child(lang.message(
                             "permission.entry",
                             &[("node", node), ("value", &lang.permission_value(*value))],
+                        ));
+                    }
+                    for (node, assignment) in player_data.nodes.iter() {
+                        message = message.add_child(lang.message(
+                            "permission.entry",
+                            &[
+                                ("node", node),
+                                ("value", &lang.permission_value(assignment.value)),
+                            ],
                         ));
                     }
 

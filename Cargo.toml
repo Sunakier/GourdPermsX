@@ -1,6 +1,6 @@
 [package]
-name = "GourdPerms"
-version = "1.4.1"
+name = "GourdPermsX"
+version = "1.5.0"
 edition = "2024"
 
 [lib]

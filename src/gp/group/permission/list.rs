@@ -35,6 +35,7 @@ impl CommandHandler for ListPermissionsCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.group").await?;
         let group_value = args.get_value("group_name");
 
         match group_value {
@@ -46,6 +47,15 @@ impl CommandHandler for ListPermissionsCommandHandler {
                         message = message.add_child(lang.message(
                             "permission.entry",
                             &[("node", node), ("value", &lang.permission_value(*value))],
+                        ));
+                    }
+                    for (node, assignment) in group_data.nodes.iter() {
+                        message = message.add_child(lang.message(
+                            "permission.entry",
+                            &[
+                                ("node", node),
+                                ("value", &lang.permission_value(assignment.value)),
+                            ],
                         ));
                     }
 

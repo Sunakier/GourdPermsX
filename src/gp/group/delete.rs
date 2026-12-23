@@ -43,6 +43,7 @@ impl CommandHandler for DeleteGroupCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.group").await?;
         let group_name_value = args.get_value("group_name");
 
         match group_name_value {
@@ -63,6 +64,27 @@ impl CommandHandler for DeleteGroupCommandHandler {
                                 .expect("failed to save player data");
                         }
                     }
+                    for mut other_group in self.plugin_data.get_all_groups().unwrap_or_default() {
+                        if other_group.name != group_name
+                            && other_group
+                                .parents
+                                .iter()
+                                .any(|parent| parent == &group_name)
+                        {
+                            other_group.parents.retain(|parent| parent != &group_name);
+                            self.plugin_data
+                                .save_group(&other_group.name, &other_group)
+                                .expect("failed to remove deleted group from parent links");
+                        }
+                    }
+                    for mut track in self.plugin_data.get_all_tracks().unwrap_or_default() {
+                        if track.groups.iter().any(|entry| entry == &group_name) {
+                            track.groups.retain(|entry| entry != &group_name);
+                            self.plugin_data
+                                .save_track(&track)
+                                .expect("failed to remove deleted group from track");
+                        }
+                    }
 
                     sender.send_message(lang.message("group.delete", &[("group", &group_name)]));
                 } else {
@@ -73,7 +95,8 @@ impl CommandHandler for DeleteGroupCommandHandler {
                 update_player_permissions(
                     Arc::clone(&self.plugin_data),
                     server.get_all_players().iter().collect::<Vec<&Player>>(),
-                );
+                )
+                .await;
 
                 Ok(1)
             }

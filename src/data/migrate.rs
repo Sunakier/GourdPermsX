@@ -7,7 +7,7 @@ use tracing::warn;
 
 use crate::data::{Group, Meta, Player, wrapper::LegacyBincode};
 
-pub const CURRENT_VERSION: u32 = 2;
+pub const CURRENT_VERSION: u32 = 3;
 
 const META: TableDefinition<&str, u32> = TableDefinition::new("meta");
 const VERSION_KEY: &str = "schema_version";
@@ -52,6 +52,7 @@ pub fn run(db: &Database) -> Result<(), Box<dyn std::error::Error>> {
             for step in v..CURRENT_VERSION {
                 match step {
                     1 => v1_to_v2(&txn)?,
+                    2 => v2_to_v3(&txn)?,
                     _ => unreachable!("missing migration from v{step}"),
                 }
             }
@@ -95,6 +96,10 @@ fn v1_to_v2(txn: &WriteTransaction) -> Result<(), redb::Error> {
             Player {
                 groups: p.groups,
                 permissions: p.permissions,
+                nodes: Default::default(),
+                primary_group: None,
+                last_name: None,
+                applied_nodes: Default::default(),
                 meta: Meta::default(),
             },
         )?;
@@ -106,16 +111,78 @@ fn v1_to_v2(txn: &WriteTransaction) -> Result<(), redb::Error> {
             Group {
                 name: g.name,
                 permissions: g.permissions,
+                nodes: Default::default(),
                 weight: g.weight,
                 is_default: g.is_default,
+                parents: Vec::new(),
                 meta: Meta::default(),
             },
         )?;
     }
 
     warn!(
-        "The database was migrated from v1 to v2. If something has broken, report it to stormyyy and don't remove your backup."
+        "The database was migrated from v1 to v2. If something has broken, report it in the GourdPermsX project and don't remove your backup."
     );
 
+    Ok(())
+}
+
+fn v2_to_v3(txn: &WriteTransaction) -> Result<(), redb::Error> {
+    use super::legacy::v2;
+    type OldPlayers = TableDefinition<'static, &'static str, LegacyBincode<v2::Player>>;
+    type OldGroups = TableDefinition<'static, &'static str, LegacyBincode<v2::Group>>;
+    const OLD_PLAYERS: OldPlayers = TableDefinition::new("players");
+    const OLD_GROUPS: OldGroups = TableDefinition::new("groups");
+
+    let players: Vec<(String, v2::Player)> = {
+        let table = txn.open_table(OLD_PLAYERS)?;
+        table
+            .iter()?
+            .map(|row| row.map(|(key, value)| (key.value().to_string(), value.value())))
+            .collect::<Result<_, _>>()?
+    };
+    let groups: Vec<(String, v2::Group)> = {
+        let table = txn.open_table(OLD_GROUPS)?;
+        table
+            .iter()?
+            .map(|row| row.map(|(key, value)| (key.value().to_string(), value.value())))
+            .collect::<Result<_, _>>()?
+    };
+
+    txn.delete_table(OLD_PLAYERS)?;
+    txn.delete_table(OLD_GROUPS)?;
+
+    let mut player_table = txn.open_table(super::PLAYER_TABLE)?;
+    for (key, player) in players {
+        player_table.insert(
+            key.as_str(),
+            &Player {
+                groups: player.groups,
+                permissions: player.permissions,
+                nodes: Default::default(),
+                primary_group: None,
+                last_name: None,
+                applied_nodes: Default::default(),
+                meta: player.meta,
+            },
+        )?;
+    }
+    let mut group_table = txn.open_table(super::GROUPS_TABLE)?;
+    for (key, group) in groups {
+        group_table.insert(
+            key.as_str(),
+            &Group {
+                name: group.name,
+                permissions: group.permissions,
+                nodes: Default::default(),
+                weight: group.weight,
+                is_default: group.is_default,
+                parents: Vec::new(),
+                meta: group.meta,
+            },
+        )?;
+    }
+
+    warn!("The database was migrated from v2 to v3.");
     Ok(())
 }

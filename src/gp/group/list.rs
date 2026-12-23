@@ -34,6 +34,7 @@ impl CommandHandler for ListGroupsCommandHandler {
         _args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.group").await?;
         let mut groups = self.plugin_data.get_all_groups().unwrap_or_default();
         groups.sort_by_key(|a| a.weight);
 

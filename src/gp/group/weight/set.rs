@@ -44,6 +44,7 @@ impl CommandHandler for SetGroupWeightCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.group").await?;
         let group = args.get_value("group_name");
         let weight = args.get_value("weight");
 
@@ -61,7 +62,8 @@ impl CommandHandler for SetGroupWeightCommandHandler {
                                 update_player_permissions(
                                     Arc::clone(&self.plugin_data),
                                     server.get_all_players().iter().collect::<Vec<&Player>>(),
-                                );
+                                )
+                                .await;
 
                                 sender.send_message(lang.message(
                                     "group.weight.set",

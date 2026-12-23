@@ -35,6 +35,7 @@ impl CommandHandler for GetSuffixCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.group").await?;
         let group_value = args.get_value("group_name");
 
         match group_value {

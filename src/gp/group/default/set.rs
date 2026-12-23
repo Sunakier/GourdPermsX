@@ -45,6 +45,7 @@ impl CommandHandler for SetGroupDefaultCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.group").await?;
         let group = args.get_value("group_name");
         let default = args.get_value("default");
 
@@ -60,7 +61,8 @@ impl CommandHandler for SetGroupDefaultCommandHandler {
                     update_player_permissions(
                         Arc::clone(&self.plugin_data),
                         server.get_all_players().iter().collect::<Vec<&Player>>(),
-                    );
+                    )
+                    .await;
 
                     let key = if default {
                         "group.default.enabled"

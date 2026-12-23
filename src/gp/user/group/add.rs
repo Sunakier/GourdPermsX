@@ -43,6 +43,7 @@ impl CommandHandler for AddToGroupCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.user.group").await?;
         let players_value = args.get_value("players");
         let group_value = args.get_value("group");
 
@@ -66,7 +67,8 @@ impl CommandHandler for AddToGroupCommandHandler {
                             update_player_permissions(
                                 Arc::clone(&self.plugin_data),
                                 server.get_all_players().iter().collect::<Vec<&Player>>(),
-                            );
+                            )
+                            .await;
                         }
                     }
 

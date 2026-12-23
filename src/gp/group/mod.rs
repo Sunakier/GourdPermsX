@@ -4,6 +4,7 @@ pub mod create;
 pub mod default;
 pub mod delete;
 pub mod list;
+pub mod parent;
 pub mod permission;
 pub mod prefix;
 pub mod suffix;
@@ -45,6 +46,10 @@ pub fn group_command(
         Arc::clone(&plugin_config),
     ));
     group_name_arg = group_name_arg.then(permission::permission_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
+    group_name_arg = group_name_arg.then(parent::parent_cmd(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));

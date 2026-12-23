@@ -18,12 +18,11 @@ pub fn check_cmd(
 ) -> CommandNode {
     let mut check_cmd = CommandNode::literal("check");
 
-    let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable)).execute(
-        CheckGroupPermissionCommandHandler {
+    let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::SingleWord))
+        .execute(CheckGroupPermissionCommandHandler {
             plugin_data,
             plugin_config,
-        },
-    );
+        });
 
     check_cmd = check_cmd.then(arg1);
 
@@ -43,6 +42,7 @@ impl CommandHandler for CheckGroupPermissionCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.group").await?;
         let group_arg = args.get_value("group_name");
         let node = args.get_value("node");
 

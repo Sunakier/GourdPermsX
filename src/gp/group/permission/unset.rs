@@ -20,12 +20,11 @@ pub fn unset_cmd(
 ) -> CommandNode {
     let mut unset_cmd = CommandNode::literal("unset");
 
-    let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::Quotable)).execute(
-        UnsetGroupPermissionCommandHandler {
+    let arg1 = CommandNode::argument("node", &ArgumentType::String(StringType::SingleWord))
+        .execute(UnsetGroupPermissionCommandHandler {
             plugin_data,
             plugin_config,
-        },
-    );
+        });
 
     unset_cmd = unset_cmd.then(arg1);
 
@@ -45,6 +44,7 @@ impl CommandHandler for UnsetGroupPermissionCommandHandler {
         args: ConsumedArgs,
     ) -> pumpkin_plugin_api::Result<i32, CommandError> {
         let lang = Language::for_sender(&sender, &self.plugin_config);
+        crate::utils::require_command_permission(&sender, "GourdPermsX:command.group").await?;
         let group = args.get_value("group_name");
         let node = args.get_value("node");
 
@@ -65,7 +65,8 @@ impl CommandHandler for UnsetGroupPermissionCommandHandler {
                     update_player_permissions(
                         Arc::clone(&self.plugin_data),
                         server.get_all_players().iter().collect::<Vec<&Player>>(),
-                    );
+                    )
+                    .await;
 
                     return Ok(1);
                 }

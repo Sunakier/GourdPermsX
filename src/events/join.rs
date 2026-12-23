@@ -19,6 +19,6 @@ impl EventHandler<PlayerJoinEvent> for PlayerJoinHandler {
             tracing::error!("Could not read the player join event");
             return;
         };
-        update_player_permissions(Arc::clone(&self.plugin_data), vec![&event.player]);
+        update_player_permissions(Arc::clone(&self.plugin_data), vec![&event.player]).await;
     }
 }

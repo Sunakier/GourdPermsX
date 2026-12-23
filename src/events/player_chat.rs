@@ -71,8 +71,12 @@ impl EventHandler<PlayerChatEvent> for PlayerChatHandler {
 
         let can_format = event
             .player
-            .has_permission("GourdPerms:chat_formatting".into())
+            .has_permission("GourdPermsX:chat_formatting".into())
             .await
+            || event
+                .player
+                .has_permission("GourdPerms:chat_formatting".into())
+                .await
             || event.player.get_permission_level() == PermissionLevel::Four;
 
         let message = event.message.clone();

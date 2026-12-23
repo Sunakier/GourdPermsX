@@ -1,9 +1,11 @@
 // gp/user/mod.rs
 
 pub mod group;
+pub mod offline;
 pub mod permission;
 pub mod prefix;
 pub mod suffix;
+pub mod track;
 
 use std::sync::{Arc, RwLock};
 
@@ -36,8 +38,13 @@ pub fn user_command(
         Arc::clone(&plugin_data),
         Arc::clone(&plugin_config),
     ));
+    players_arg = players_arg.then(track::track_cmd(
+        Arc::clone(&plugin_data),
+        Arc::clone(&plugin_config),
+    ));
 
     user_node = user_node.then(players_arg);
+    user_node = user_node.then(offline::offline_command(plugin_data, plugin_config));
 
     user_node
 }
